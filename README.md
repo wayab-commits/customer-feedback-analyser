@@ -100,7 +100,6 @@ I set the ship gates before building, then ran four setups through the real pipe
 
 - **Small test set.** 40 cases, only 7 Arabic and 6 mixed. Small differences are noise. Most of the severity gain comes from dropping my prompt; the effect of the new examples is within noise.
 - **Tuned on the same cases.** I chose the fixes after studying failures on this set, so new data may score lower.
-- **Draft retrieval labels.** Recall uses 21 questions whose labels were drafted by an AI assistant and still need my review.
 - **A model graded the writing.** Sonnet scored the answers and summaries, including its own.
 - **The verifier has not caught anything yet.** Quotes were already 100% exact in the benchmark. It is a safety net, not a measured improvement.
 - **Latency assumes a good connection.** The benchmark waits when the network is slow.
