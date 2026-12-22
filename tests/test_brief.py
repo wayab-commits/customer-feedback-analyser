@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from src.brief import NO_QUOTES_SUMMARY, NO_SUMMARY, build_brief
+from src.brief import NO_QUOTES_SUMMARY, NO_SUMMARY, build_brief, format_slack
 from src.extraction import ExtractionResult
 from src.pipeline import run_pipeline
 from src.schemas import ExtractedFeedback, ParseFailure, Severity, Theme
@@ -127,3 +127,22 @@ def test_pipeline_runs_end_to_end(feedback, extracted, make_client, log):
     assert (theme.frequency, theme.unique_issues, theme.summary) == (12, 1, "Slow.")
     assert result.brief.run_id == log.run_id
     assert result.totals.calls == 3  # two extraction batches and one synthesis
+
+
+def test_slack_post_shows_top_themes_with_verbatim_quotes(brief_for):
+    names = [t.value for t in Theme if t is not Theme.NOISE][:7]
+    brief = brief_for([(f"F{n}", n, {"theme": name}) for n, name in enumerate(names)])
+    post = format_slack(brief, "Synthetic")
+    assert post.startswith("*Morning Roadmap Brief: Test*")
+    assert post.count("\n> app is slow (`F") == 5
+    assert "1 report, top severity Medium" in post
+    assert "_2 more themes in the full brief_" in post and post.endswith("_Synthetic_")
+    assert "&amp;" not in post
+
+
+def test_slack_post_keeps_every_line_of_a_quote_quoted(brief_for):
+    text = "slow\nand broken"
+    brief = brief_for([("A", 0, {})])
+    citation = brief.themes[0].citations[0].model_copy(update={"quote": text})
+    theme = brief.themes[0].model_copy(update={"citations": [citation]})
+    assert "> slow\n> and broken (`A`)" in format_slack(brief.model_copy(update={"themes": [theme]}))

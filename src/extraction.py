@@ -1,13 +1,13 @@
 """Step 3: structured extraction per feedback item with Claude."""
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import anthropic
 
+from src.llm import ModelCallFailed, request_json
 from src.schemas import (
     BatchParseResult,
     ExtractedFeedback,
@@ -18,15 +18,6 @@ from src.schemas import (
     parse_extraction_batch,
 )
 from src.telemetry import RunLog
-
-MAX_TOKENS = 16_000
-
-# Worth another attempt. Anything else, such as a bad key or model ID, stops the run.
-TRANSIENT_ERRORS = (
-    anthropic.APIConnectionError,
-    anthropic.RateLimitError,
-    anthropic.InternalServerError,
-)
 
 SYSTEM_PROMPT = """\
 You classify customer feedback for a product manager. Items are in English, Arabic or a mix.
@@ -58,42 +49,24 @@ class ExtractionResult:
     failures: list[ParseFailure]  # one per item that still failed after the retry
 
 
-def response_text(message: anthropic.types.Message) -> str:
-    # Responses can start with thinking blocks, so select by type, not position.
-    return "".join(block.text for block in message.content if block.type == "text")
-
-
 def _extract_once(
     batch: Sequence[FeedbackItem], client: anthropic.Anthropic, log: RunLog, model: str
 ) -> BatchParseResult:
     ids = [item.source_id for item in batch]
-
-    def reject(reason: str) -> BatchParseResult:
-        failure = ParseFailure(source_id=None, reason=reason)
-        return BatchParseResult(items=[], failures=[failure], retry_ids=ids)
-
-    payload = [{"source_id": item.source_id, "raw_text": item.raw_text} for item in batch]
     try:
-        message = log.call(
+        raw = request_json(
             client,
+            log,
             "extraction",
             model=model,
-            max_tokens=MAX_TOKENS,
             system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
-            output_config={
-                "effort": "low",
-                "format": {
-                    "type": "json_schema",
-                    "schema": anthropic.transform_schema(ExtractionBatch),
-                },
-            },
+            payload=[{"source_id": item.source_id, "raw_text": item.raw_text} for item in batch],
+            schema=ExtractionBatch,
         )
-    except TRANSIENT_ERRORS as exc:
-        return reject(f"API error: {type(exc).__name__}")
-    if message.stop_reason != "end_turn":
-        return reject(f"model stopped early: {message.stop_reason}")
-    return parse_extraction_batch(response_text(message), ids)
+    except ModelCallFailed as exc:
+        failure = ParseFailure(source_id=None, reason=str(exc))
+        return BatchParseResult(items=[], failures=[failure], retry_ids=ids)
+    return parse_extraction_batch(raw, ids)
 
 
 def _extract_batch(

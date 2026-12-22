@@ -1,8 +1,8 @@
 import json
 
-import anthropic
 import httpx2
 import pytest
+from anthropic import Anthropic, DefaultHttpxClient
 from dotenv import dotenv_values
 
 from src.config import ROOT, load_settings
@@ -24,7 +24,8 @@ def log(settings, tmp_path):
 @pytest.fixture
 def make_client():
     """A real SDK client on a fake network. `reply(body)` returns a dict to send as the
-    JSON answer, a string to send as is, a (stop_reason, text) pair, or an HTTP status."""
+    JSON answer, a string to send as is, a (stop_reason, text) pair, an HTTP status, or
+    ("tool_use", {"name": ..., "input": ...})."""
 
     def make(reply):
         def handle(request):
@@ -36,7 +37,11 @@ def make_client():
             stop_reason = "end_turn"
             if isinstance(answer, tuple):
                 stop_reason, answer = answer
-            text = answer if isinstance(answer, str) else json.dumps(answer, ensure_ascii=False)
+            if stop_reason == "tool_use":
+                blocks = [{"type": "tool_use", "id": "toolu_test", **answer}]
+            else:
+                text = answer if isinstance(answer, str) else json.dumps(answer, ensure_ascii=False)
+                blocks = [{"type": "text", "text": text}]
             return httpx2.Response(
                 200,
                 json={
@@ -46,7 +51,7 @@ def make_client():
                     "model": body["model"],
                     "content": [
                         {"type": "thinking", "thinking": "", "signature": "x"},
-                        {"type": "text", "text": text},
+                        *blocks,
                     ],
                     "stop_reason": stop_reason,
                     "stop_sequence": None,
@@ -54,10 +59,10 @@ def make_client():
                 },
             )
 
-        return anthropic.Anthropic(
+        return Anthropic(
             api_key="test-key",
             max_retries=0,
-            http_client=anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(handle)),
+            http_client=DefaultHttpxClient(transport=httpx2.MockTransport(handle)),
         )
 
     return make

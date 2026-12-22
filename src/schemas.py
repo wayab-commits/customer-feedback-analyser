@@ -252,6 +252,7 @@ class RagAnswer(_Model):
     citations: list[Citation]
     retrieved_ids: list[str]
     insufficient_evidence: bool
+    dropped_quotes: list[Citation]
 
 
 class NotApprovedError(RuntimeError):

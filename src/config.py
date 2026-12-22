@@ -52,6 +52,7 @@ class Settings:
     rag_top_k: int
     extraction_batch_size: int
     max_concurrency: int
+    session_budget_usd: float
     enable_phoenix: bool
     gates: ShipGates
     # repr=False keeps the key out of logs and tracebacks that print settings.
@@ -141,6 +142,7 @@ def load_settings(env: Mapping[str, str | None] | None = None) -> Settings:
         rag_top_k=_positive_int(env, "RAG_TOP_K", "5"),
         extraction_batch_size=_positive_int(env, "EXTRACTION_BATCH_SIZE", "10"),
         max_concurrency=_positive_int(env, "MAX_CONCURRENCY", "10"),
+        session_budget_usd=_number(env, "SESSION_BUDGET_USD", "0.50"),
         enable_phoenix=_flag(env, "ENABLE_PHOENIX", "false"),
         gates=ShipGates(
             min_theme_accuracy=_number(env, "GATE_MIN_THEME_ACCURACY", "0.90", maximum=1),

@@ -6,7 +6,6 @@ per theme, from quotes that already passed the citation verifier.
 from __future__ import annotations
 
 import datetime as dt
-import json
 import re
 from collections import Counter
 from collections.abc import Sequence
@@ -15,7 +14,8 @@ import anthropic
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from src.citation_verifier import verify_citations
-from src.extraction import MAX_TOKENS, TRANSIENT_ERRORS, ExtractionResult, response_text
+from src.extraction import ExtractionResult
+from src.llm import ModelCallFailed, request_json
 from src.schemas import (
     BriefTheme,
     Citation,
@@ -36,6 +36,7 @@ SEVERITY_WEIGHTS = {
     Severity.CRITICAL: 4,
 }
 MAX_QUOTES_PER_SUMMARY = 8
+SLACK_THEMES = 5
 NO_QUOTES_SUMMARY = "No verified quote is available for this theme. See the source items."
 NO_SUMMARY = "No summary could be generated. See the quotes below."
 
@@ -139,25 +140,18 @@ def _summarize(
             for t in missing
         ]
         try:
-            message = log.call(
+            raw = request_json(
                 client,
+                log,
                 "synthesis",
                 model=model,
-                max_tokens=MAX_TOKENS,
                 system=SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
-                output_config={
-                    "effort": "low",
-                    "format": {
-                        "type": "json_schema",
-                        "schema": anthropic.transform_schema(_Summaries),
-                    },
-                },
+                payload=payload,
+                schema=_Summaries,
             )
-        except TRANSIENT_ERRORS:
+        except ModelCallFailed:
             continue
-        if message.stop_reason == "end_turn":
-            summaries |= _parse_summaries(response_text(message), {t.theme for t in missing})
+        summaries |= _parse_summaries(raw, {t.theme for t in missing})
     return summaries
 
 
@@ -201,3 +195,39 @@ def build_brief(
         dropped_quotes=[failure.citation for failure in check.failures],
         run_id=log.run_id,
     )
+
+
+def top_severity(theme: BriefTheme) -> Severity:
+    """The most severe level reported for a theme."""
+    return max((s for s, count in theme.severity_counts.items() if count), key=SEVERITY_WEIGHTS.get)
+
+
+def format_slack(brief: MorningBrief, note: str = "") -> str:
+    """Slack mrkdwn for a person to paste. Shows the top themes with one quote each.
+
+    `&`, `<` and `>` are not escaped, because Slack shows the escapes literally in pasted
+    text. Code that sends this through the Slack API must escape them first.
+    """
+    lines = [
+        f"*{brief.title}: {brief.dataset}*",
+        f"{brief.generated_at:%d %b %Y} · {brief.total_items} feedback items · "
+        f"{len(brief.themes)} themes",
+    ]
+    for theme in brief.themes[:SLACK_THEMES]:
+        reports = "report" if theme.frequency == 1 else "reports"
+        lines += [
+            "",
+            f"*{theme.rank}. {theme.theme.value}*: {theme.frequency} {reports}, "
+            f"top severity {top_severity(theme).value}",
+            theme.summary,
+        ]
+        if theme.citations:
+            citation = theme.citations[0]
+            lines += [f"> {line}" for line in citation.quote.splitlines()]
+            lines[-1] += f" (`{citation.source_id}`)"
+    hidden = len(brief.themes) - SLACK_THEMES
+    if hidden > 0:
+        lines += ["", f"_{hidden} more {'theme' if hidden == 1 else 'themes'} in the full brief_"]
+    if note:
+        lines += ["", f"_{note}_"]
+    return "\n".join(lines)
