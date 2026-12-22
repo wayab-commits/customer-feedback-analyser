@@ -1,12 +1,12 @@
 # CLAUDE.md — Customer Feedback Analyser
 
-Ayman Abdalla's weekend AI PM portfolio project. Read this file before doing anything.
+Project instructions and engineering constraints for Customer Feedback Analyser. Read this file before doing anything.
 
 ## 1. Project goal
 
 Turn 100+ unstructured support tickets and app reviews into a **grounded, prioritized Morning Roadmap Brief** that a PM at a B2B SaaS company or UAE marketplace can trust, because every claim cites a **verbatim** source quote.
 
-This is a **hiring-signal portfolio piece** for Senior Applied AI PM roles in Dubai / Abu Dhabi. It must prove: problem framing, architecture judgment, real evals, model cost/quality trade-offs, and reversals (what broke and how it was fixed).
+Built as a production-minded reference implementation demonstrating problem framing, architecture judgment, grounded evaluations, model cost/quality trade-offs, and documented reversals.
 
 Full spec: `docs/spec.md` (exported from the Phase 1 Spec & Eval Plan).
 

@@ -1,12 +1,12 @@
 # Weekend AI PM Project — Customer Feedback Analyser (Spec & Eval Plan)
 
-Phase 1 of the weekend build. Drafted Dec 22, 2026 for Ayman's review. Owner: Ayman Abdalla.
+Product specification and evaluation plan. Owner: Ayman Abdalla.
 
 ## Section 1: 1-Page Mini-PRD
 
 ### Purpose
 
-A hiring-signal portfolio piece for **Senior Applied AI PM roles in Dubai and Abu Dhabi**. It is built to prove the five things AI PM interviewers test, following Rohan Varma's *How to Land an AI PM Job* framework:
+A product specification and evaluation plan for an applied AI feedback-intelligence tool, structured around five core pillars:
 
 1. **Problem** — a real, well-framed user problem.  
 2. **Product** — a working, clickable product, not a notebook.  
@@ -14,7 +14,6 @@ A hiring-signal portfolio piece for **Senior Applied AI PM roles in Dubai and Ab
 4. **Evals** — a golden dataset, clear metrics and a model quality/cost/latency comparison.  
 5. **Reversals** — what broke, what changed, and why.
 
-The sixth element is a **2-minute walkthrough** that a hiring manager can watch in one sitting.
 
 ### Target user & core job
 
@@ -23,7 +22,7 @@ The sixth element is a **2-minute walkthrough** that a hiring manager can watch 
 
 ### Locked-in v1 scope
 
-1. **One-click presets:** **Careem**, **Tabby** and **Property Finder** (public UAE App Store / Google Play / Trustpilot reviews, about 25% Arabic or mixed Arabic-English), plus a generic **B2B SaaS** support-ticket preset, plus **custom CSV upload**. Live uploads can optionally use a Bring-Your-Own-Key so the demo's API budget stays protected.  
+1. **One-click presets:** **Careem**, **Tabby** and **Property Finder** (synthetic UAE marketplace reviews modeled on Careem, Tabby, and Property Finder, about 25% Arabic or mixed Arabic-English), plus a generic **B2B SaaS** support-ticket preset, plus **custom CSV upload**. Live uploads can optionally use a Bring-Your-Own-Key so the demo's API budget stays protected.  
 2. **Prioritized Morning Roadmap Brief:** themes ranked by **frequency × severity**, each with verbatim cited quotes and source IDs. Includes a lightweight 1-click "Format for Slack Morning Brief" preview and copy block.  
 3. **Programmatic Citation Verifier guardrail:** checks that every quoted complaint exists verbatim in the source text, to eliminate hallucinated or paraphrased quotes.  
 4. **RAG Q\&A ("Ask your feedback"):** ask in English or Arabic; retrieve the relevant clustered feedback and answer with verbatim citations.  
@@ -132,7 +131,7 @@ The sixth element is a **2-minute walkthrough** that a hiring manager can watch 
 ## Section 4: Weekend Build & Distribution Checklist
 
 - [ ] **Write `CLAUDE.md` first** — project purpose, scope, stack, ship gates, conventions.  
-- [ ] **Explore** — inspect the public UAE reviews and the B2B SaaS sample data; confirm the theme taxonomy.  
+- [ ] **Explore** — inspect the synthetic UAE reviews and the B2B SaaS sample data; confirm the theme taxonomy.  
 - [ ] **Build the 40-case golden eval set** and label it by hand before writing app code.  
 - [ ] **Plan** — use Claude Code Plan Mode to design the pipeline, JSON schemas and UI tabs; review the plan before coding.  
 - [ ] **Code** — ingest → clustering → extraction → synthesis → citation verifier → RAG Q\&A → Jira/Linear draft tool with human approval → Evals tab.  
@@ -141,10 +140,4 @@ The sixth element is a **2-minute walkthrough** that a hiring manager can watch 
 - [ ] **Run the 3 benchmarks** (A, B, C) on the 40-case set and fill in the comparison table.  
 - [ ] **Document 2–3 reversals** — what failed first, what changed, and why.  
 - [ ] **Write the README as an AI PM case study** — Problem → Product → Architecture → Eval Table → Cost/Latency Trade-offs → Reversals → Why Not Fine-Tuning → Path to Production.  
-- [ ] **Deploy to Streamlit Community Cloud** and test the live link without sign-in.  
-
-### Open items for Ayman
-
-- Confirm the presets (Careem, Tabby, Property Finder \+ B2B SaaS) and the \~25% Arabic/mixed share.  
-- Confirm the ship-gate thresholds.  
-- Confirm whether uploads should support Bring-Your-Own-Key.
+- [ ] **Deploy to Streamlit Community Cloud** and test the live link without sign-in.
