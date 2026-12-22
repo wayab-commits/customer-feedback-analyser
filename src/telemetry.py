@@ -16,6 +16,7 @@ from typing import Any
 import anthropic
 
 from src.config import ROOT, Settings
+from src.tracing import trace_call
 
 
 @dataclass(frozen=True)
@@ -63,7 +64,9 @@ class RunLog:
         }
         started = time.perf_counter()
         try:
-            message = client.messages.create(model=model, **request)
+            with trace_call(self.settings, self.run_id, step, model, request) as trace:
+                message = client.messages.create(model=model, **request)
+                trace(message)
             usage = message.usage
             record["input_tokens"] = usage.input_tokens
             record["output_tokens"] = usage.output_tokens

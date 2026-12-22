@@ -1,0 +1,161 @@
+config,kind,case_id,edge_case,language,expected,got,count,text
+A: Sonnet baseline,theme,FB-011,multi_issue,en,Bugs & app crashes,Promotions & discounts (2),2/5,"The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt."
+A: Sonnet baseline,theme,FB-013,multi_issue,en,Search & filters,Agent responsiveness (5),5/5,"Filters reset every time I go back to the results, and several agents never respond to messages sent through the app."
+A: Sonnet baseline,theme,FB-014,multi_issue,en,Notifications & alerts,Login & account access (5),5/5,"Notifications arrive hours late, and the mobile app logs me out every time I switch between workspaces."
+A: Sonnet baseline,theme,FB-017,multi_issue,en,Outdated or inaccurate listings,Misleading listing details (5),5/5,"The listing said 'bills included' but the agent told me utilities are extra, and the photos were clearly from a different unit."
+A: Sonnet baseline,theme,FB-018,multi_issue,en,Integrations,Bugs & app crashes (3),3/5,"The Slack integration stopped posting updates after the last release, and our admin can't change user roles because the settings page returns a 403 error."
+A: Sonnet baseline,severity,FB-005,standard,en,Medium,High (4),4/5,The driver cancelled on me three times in a row during rush hour and I ended up being late for my meeting.
+A: Sonnet baseline,severity,FB-007,standard,en,Low,Medium (5),5/5,"The map search is broken on mobile, pins show up in the wrong neighbourhood."
+A: Sonnet baseline,severity,FB-011,multi_issue,en,High,Medium (1),1/5,"The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt."
+A: Sonnet baseline,severity,FB-013,multi_issue,en,Medium,High (1),1/5,"Filters reset every time I go back to the results, and several agents never respond to messages sent through the app."
+A: Sonnet baseline,severity,FB-015,multi_issue,en,Medium,High (5),5/5,My order came with two items missing and the live tracking showed the courier going the opposite direction for 20 minutes.
+A: Sonnet baseline,severity,FB-025,arabic_mixed,mixed,Low,Medium (5),5/5,الفلاتر مش شغالة صح، price range filter بيرجع listings أغلى بكتير من اللي حطيته.
+A: Sonnet baseline,severity,FB-026,arabic_mixed,ar,Medium,High (4),4/5,السائق ألغى الرحلة مرتين بدون أي سبب، واضطريت أطلب تاكسي عادي.
+A: Sonnet baseline,severity,FB-034,duplicate,mixed,Medium,High (5),5/5,Driver cancelled my ride twice for no reason، اضطريت آخد تاكسي.
+A: Sonnet baseline,severity,FB-036,sarcastic,en,Medium,High (5),5/5,"Great app, if you enjoy paying fees you didn't agree to."
+A: Sonnet baseline,duplicate_missed,FB-029,duplicate,en,FB-001,separate cluster,all,Waited almost an hour for my delivery and the food was cold when it got here.
+A: Sonnet baseline,unlabeled_merge,FB-030,duplicate,ar,no duplicate label,merged with FB-029,all,وصلني الطلب بعد تأخير طويل وكان الأكل بارد.
+A: Sonnet baseline,unlabeled_merge,FB-029,duplicate,en,no duplicate label,merged with FB-019,all,Waited almost an hour for my delivery and the food was cold when it got here.
+A: Sonnet baseline,retrieval_miss,Q-01,,,"FB-002, FB-020","UAE-002, FB-031, UAE-026, UAE-008, FB-012",2/3 items,Which customers were charged even though the order or payment did not go through?
+A: Sonnet baseline,retrieval_miss,Q-03,,,B2B-019,"FB-028, FB-004, FB-033, B2B-001, B2B-022",1/5 items,What goes wrong when exporting reports or data?
+A: Sonnet baseline,retrieval_miss,Q-06,,,FB-024,"UAE-026, UAE-008, UAE-002, FB-006, FB-031",1/3 items,Who was charged a late fee unfairly?
+A: Sonnet baseline,retrieval_miss,Q-07,,,UAE-027,"FB-013, UAE-006, B2B-020, UAE-017, FB-020",1/3 items,Do property agents fail to reply to messages and calls?
+A: Sonnet baseline,retrieval_miss,Q-08,,,FB-025,"UAE-018, FB-017, UAE-012, UAE-020, B2B-020",1/2 items,Do the price filters show listings above the budget?
+A: Sonnet baseline,retrieval_miss,Q-10,,,FB-011,"UAE-013, UAE-024, UAE-020, FB-017, UAE-012",1/2 items,Are promo codes being applied to the bill?
+A: Sonnet baseline,retrieval_miss,Q-13,,,B2B-011,"FB-031, FB-017, UAE-002, B2B-020, UAE-024",1/2 items,Who was billed something that does not match their contract or plan?
+A: Sonnet baseline,retrieval_miss,Q-18,,,"FB-015, UAE-004, UAE-025","FB-020, FB-009, UAE-014, B2B-005, FB-036",3/4 items,من استلم طلباً ناقصاً؟
+A: Sonnet baseline,retrieval_miss,Q-19,,,FB-012,"FB-023, UAE-028, FB-011, UAE-010, FB-010",1/5 items,هل يتوقف التطبيق أو يعلق أثناء الاستخدام؟
+A: Sonnet baseline,retrieval_miss,Q-20,,,FB-015,"UAE-028, B2B-003, B2B-020, B2B-027, UAE-003",1/2 items,ما مشاكل تتبع موقع المندوب؟
+A: Sonnet baseline,retrieval_miss,Q-21,,,UAE-024,"FB-025, FB-024, FB-027, FB-040, FB-017",1/2 items,هل الـ bills included في الإعلان غير صحيحة؟
+A: Sonnet baseline,rag_unsupported_claim,Q-03,,,supported by sources,The Excel export error occurs also in an Arabic-language report.,1 run,
+A: Sonnet baseline,rag_answerability,Q-13,,,answered,declined,1 run,Who was billed something that does not match their contract or plan?
+A: Sonnet baseline,summary_unsupported_claim,Fees & refunds,,,supported by sources,Customers report refund requests involving missing items.,1 run,
+A: Sonnet baseline,summary_unsupported_claim,UI & usability,,,supported by sources,Moved buttons make things hard to find.,1 run,
+B: Sonnet refined,theme,FB-011,multi_issue,en,Bugs & app crashes,Promotions & discounts (2),2/5,"The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt."
+B: Sonnet refined,theme,FB-013,multi_issue,en,Search & filters,Agent responsiveness (5),5/5,"Filters reset every time I go back to the results, and several agents never respond to messages sent through the app."
+B: Sonnet refined,theme,FB-014,multi_issue,en,Notifications & alerts,Login & account access (5),5/5,"Notifications arrive hours late, and the mobile app logs me out every time I switch between workspaces."
+B: Sonnet refined,theme,FB-017,multi_issue,en,Outdated or inaccurate listings,Misleading listing details (5),5/5,"The listing said 'bills included' but the agent told me utilities are extra, and the photos were clearly from a different unit."
+B: Sonnet refined,theme,FB-018,multi_issue,en,Integrations,Bugs & app crashes (4),4/5,"The Slack integration stopped posting updates after the last release, and our admin can't change user roles because the settings page returns a 403 error."
+B: Sonnet refined,severity,FB-007,standard,en,Low,Medium (5),5/5,"The map search is broken on mobile, pins show up in the wrong neighbourhood."
+B: Sonnet refined,severity,FB-011,multi_issue,en,High,Medium (3),3/5,"The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt."
+B: Sonnet refined,severity,FB-012,multi_issue,en,High,Medium (3),3/5,Checkout froze at the OTP step and I had to restart. Later I noticed a service fee that was never mentioned before I confirmed the purchase.
+B: Sonnet refined,severity,FB-015,multi_issue,en,Medium,High (5),5/5,My order came with two items missing and the live tracking showed the courier going the opposite direction for 20 minutes.
+B: Sonnet refined,severity,FB-025,arabic_mixed,mixed,Low,Medium (5),5/5,الفلاتر مش شغالة صح، price range filter بيرجع listings أغلى بكتير من اللي حطيته.
+B: Sonnet refined,severity,FB-026,arabic_mixed,ar,Medium,High (2),2/5,السائق ألغى الرحلة مرتين بدون أي سبب، واضطريت أطلب تاكسي عادي.
+B: Sonnet refined,severity,FB-034,duplicate,mixed,Medium,High (2),2/5,Driver cancelled my ride twice for no reason، اضطريت آخد تاكسي.
+B: Sonnet refined,severity,FB-036,sarcastic,en,Medium,High (5),5/5,"Great app, if you enjoy paying fees you didn't agree to."
+B: Sonnet refined,duplicate_missed,FB-029,duplicate,en,FB-001,separate cluster,all,Waited almost an hour for my delivery and the food was cold when it got here.
+B: Sonnet refined,unlabeled_merge,FB-030,duplicate,ar,no duplicate label,merged with FB-029,all,وصلني الطلب بعد تأخير طويل وكان الأكل بارد.
+B: Sonnet refined,unlabeled_merge,FB-029,duplicate,en,no duplicate label,merged with FB-019,all,Waited almost an hour for my delivery and the food was cold when it got here.
+B: Sonnet refined,retrieval_miss,Q-01,,,"FB-002, FB-020","UAE-002, FB-031, UAE-026, UAE-008, FB-012",2/3 items,Which customers were charged even though the order or payment did not go through?
+B: Sonnet refined,retrieval_miss,Q-03,,,B2B-019,"FB-028, FB-004, FB-033, B2B-001, B2B-022",1/5 items,What goes wrong when exporting reports or data?
+B: Sonnet refined,retrieval_miss,Q-06,,,FB-024,"UAE-026, UAE-008, UAE-002, FB-006, FB-031",1/3 items,Who was charged a late fee unfairly?
+B: Sonnet refined,retrieval_miss,Q-07,,,UAE-027,"FB-013, UAE-006, B2B-020, UAE-017, FB-020",1/3 items,Do property agents fail to reply to messages and calls?
+B: Sonnet refined,retrieval_miss,Q-08,,,FB-025,"UAE-018, FB-017, UAE-012, UAE-020, B2B-020",1/2 items,Do the price filters show listings above the budget?
+B: Sonnet refined,retrieval_miss,Q-10,,,FB-011,"UAE-013, UAE-024, UAE-020, FB-017, UAE-012",1/2 items,Are promo codes being applied to the bill?
+B: Sonnet refined,retrieval_miss,Q-13,,,B2B-011,"FB-031, FB-017, UAE-002, B2B-020, UAE-024",1/2 items,Who was billed something that does not match their contract or plan?
+B: Sonnet refined,retrieval_miss,Q-18,,,"FB-015, UAE-004, UAE-025","FB-020, FB-009, UAE-014, B2B-005, FB-036",3/4 items,من استلم طلباً ناقصاً؟
+B: Sonnet refined,retrieval_miss,Q-19,,,FB-012,"FB-023, UAE-028, FB-011, UAE-010, FB-010",1/5 items,هل يتوقف التطبيق أو يعلق أثناء الاستخدام؟
+B: Sonnet refined,retrieval_miss,Q-20,,,FB-015,"UAE-028, B2B-003, B2B-020, B2B-027, UAE-003",1/2 items,ما مشاكل تتبع موقع المندوب؟
+B: Sonnet refined,retrieval_miss,Q-21,,,UAE-024,"FB-025, FB-024, FB-027, FB-040, FB-017",1/2 items,هل الـ bills included في الإعلان غير صحيحة؟
+B: Sonnet refined,rag_unsupported_claim,Q-03,,,supported by sources,The Excel export error occurs also in an Arabic-language report.,1 run,
+B: Sonnet refined,rag_answerability,Q-13,,,answered,declined,1 run,Who was billed something that does not match their contract or plan?
+B: Sonnet refined,summary_unsupported_claim,Fees & refunds,,,supported by sources,Customers raising refunds report long waits with no response from support.,1 run,
+B: Sonnet refined,summary_unsupported_claim,Fees & refunds,,,supported by sources,Customers raising missing items report long waits with no response from support.,1 run,
+C1: Haiku,theme,FB-004,standard,en,Bugs & app crashes,Performance & speed (2),2/5,The CSV export from the reports page fails every time with a server error when I select more than one month.
+C1: Haiku,theme,FB-017,multi_issue,en,Outdated or inaccurate listings,Misleading listing details (5),5/5,"The listing said 'bills included' but the agent told me utilities are extra, and the photos were clearly from a different unit."
+C1: Haiku,severity,FB-004,standard,en,High,Medium (3),3/5,The CSV export from the reports page fails every time with a server error when I select more than one month.
+C1: Haiku,severity,FB-005,standard,en,Medium,High (2),2/5,The driver cancelled on me three times in a row during rush hour and I ended up being late for my meeting.
+C1: Haiku,severity,FB-007,standard,en,Low,Medium (5),5/5,"The map search is broken on mobile, pins show up in the wrong neighbourhood."
+C1: Haiku,severity,FB-011,multi_issue,en,High,Medium (5),5/5,"The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt."
+C1: Haiku,severity,FB-015,multi_issue,en,Medium,High (5),5/5,My order came with two items missing and the live tracking showed the courier going the opposite direction for 20 minutes.
+C1: Haiku,severity,FB-025,arabic_mixed,mixed,Low,Medium (5),5/5,الفلاتر مش شغالة صح، price range filter بيرجع listings أغلى بكتير من اللي حطيته.
+C1: Haiku,severity,FB-026,arabic_mixed,ar,Medium,High (5),5/5,السائق ألغى الرحلة مرتين بدون أي سبب، واضطريت أطلب تاكسي عادي.
+C1: Haiku,severity,FB-027,arabic_mixed,mixed,Medium,High (4),4/5,خدمة العملاء ممتازة but the refund took 3 weeks to show up في حسابي.
+C1: Haiku,severity,FB-028,arabic_mixed,ar,High,Medium (4),4/5,التقارير لا يتم تصديرها إلى ملف إكسل، تظهر رسالة خطأ في كل مرة.
+C1: Haiku,severity,FB-033,duplicate,en,High,Medium (4),4/5,Exporting reports to Excel fails with an error message every single time.
+C1: Haiku,severity,FB-034,duplicate,mixed,Medium,High (5),5/5,Driver cancelled my ride twice for no reason، اضطريت آخد تاكسي.
+C1: Haiku,severity,FB-036,sarcastic,en,Medium,High (5),5/5,"Great app, if you enjoy paying fees you didn't agree to."
+C1: Haiku,duplicate_missed,FB-029,duplicate,en,FB-001,separate cluster,all,Waited almost an hour for my delivery and the food was cold when it got here.
+C1: Haiku,unlabeled_merge,FB-030,duplicate,ar,no duplicate label,merged with FB-029,all,وصلني الطلب بعد تأخير طويل وكان الأكل بارد.
+C1: Haiku,unlabeled_merge,FB-029,duplicate,en,no duplicate label,merged with FB-019,all,Waited almost an hour for my delivery and the food was cold when it got here.
+C1: Haiku,retrieval_miss,Q-01,,,"FB-002, FB-020","UAE-002, FB-031, UAE-026, UAE-008, FB-012",2/3 items,Which customers were charged even though the order or payment did not go through?
+C1: Haiku,retrieval_miss,Q-03,,,B2B-019,"FB-028, FB-004, FB-033, B2B-001, B2B-022",1/5 items,What goes wrong when exporting reports or data?
+C1: Haiku,retrieval_miss,Q-06,,,FB-024,"UAE-026, UAE-008, UAE-002, FB-006, FB-031",1/3 items,Who was charged a late fee unfairly?
+C1: Haiku,retrieval_miss,Q-07,,,UAE-027,"FB-013, UAE-006, B2B-020, UAE-017, FB-020",1/3 items,Do property agents fail to reply to messages and calls?
+C1: Haiku,retrieval_miss,Q-08,,,FB-025,"UAE-018, FB-017, UAE-012, UAE-020, B2B-020",1/2 items,Do the price filters show listings above the budget?
+C1: Haiku,retrieval_miss,Q-10,,,FB-011,"UAE-013, UAE-024, UAE-020, FB-017, UAE-012",1/2 items,Are promo codes being applied to the bill?
+C1: Haiku,retrieval_miss,Q-13,,,B2B-011,"FB-031, FB-017, UAE-002, B2B-020, UAE-024",1/2 items,Who was billed something that does not match their contract or plan?
+C1: Haiku,retrieval_miss,Q-18,,,"FB-015, UAE-004, UAE-025","FB-020, FB-009, UAE-014, B2B-005, FB-036",3/4 items,من استلم طلباً ناقصاً؟
+C1: Haiku,retrieval_miss,Q-19,,,FB-012,"FB-023, UAE-028, FB-011, UAE-010, FB-010",1/5 items,هل يتوقف التطبيق أو يعلق أثناء الاستخدام؟
+C1: Haiku,retrieval_miss,Q-20,,,FB-015,"UAE-028, B2B-003, B2B-020, B2B-027, UAE-003",1/2 items,ما مشاكل تتبع موقع المندوب؟
+C1: Haiku,retrieval_miss,Q-21,,,UAE-024,"FB-025, FB-024, FB-027, FB-040, FB-017",1/2 items,هل الـ bills included في الإعلان غير صحيحة؟
+C1: Haiku,rag_unsupported_claim,Q-01,,,supported by sources,Several customers report being charged when the order or payment did not complete.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-01,,,supported by sources,One item notes that the charge was reported twice.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-02,,,supported by sources,The other items mention charges that failed or were pending.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-03,,,supported by sources,Exporting reports to CSV fails with an error message every time.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-04,,,supported by sources,Several items report that the dashboard is slow to load.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-05,,,supported by sources,The same user who says the code does not reach their phone since the update also says the in-app chat bot only repeats the same answer.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-06,,,supported by sources,Several customers say they were charged a late fee even though their payment was pending or made on time.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-07,,,supported by sources,Some customers (more than one) say several agents never respond to messages sent through the app.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-11,,,supported by sources,Several customers report that Slack notifications or updates stopped arriving.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-12,,,supported by sources,Several users report being logged out unexpectedly.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-13,,,supported by sources,Several customers report being billed in ways that differ from what was promised.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-17,,,supported by sources,Several feedback items say the photos do not match the actual property.,1 run,
+C1: Haiku,rag_unsupported_claim,Q-17,,,supported by sources,"The question is in Arabic, so the answer is in English under the rule to answer in the question's language.",1 run,
+C1: Haiku,rag_answerability,Q-18,,,answered,declined,1 run,من استلم طلباً ناقصاً؟
+C1: Haiku,rag_wrong_language,Q-15,,,ar,"Yes, several feedback items say that listings are outdated and the apartments had already been rented, sometimes weeks or months earlier. One item says that most listings are old and a waste of time. These items do not give totals, so they cannot show how common this is.",1 run,هل توجد إعلانات قديمة لشقق مؤجرة بالفعل؟
+C1: Haiku,rag_wrong_language,Q-16,,,ar,"Several feedback items say the driver cancelled the ride, sometimes after the customer had already waited at the pickup point. The items do not give a reason for these cancellations beyond the customers' experience of them.",1 run,من ألغى السائق رحلته؟
+C1: Haiku,rag_wrong_language,Q-17,,,ar,"Several items say the photos do not match the actual property: one visitor found the listing photos looked nothing like the apartment, and another said the photos were clearly from a different unit. The question is in Arabic, so the answer is in English per the rule to answer in the question's language; the feedback otherwise mentions outdated listings that were already rented.",1 run,هل صور العقارات مختلفة عن الواقع؟
+C1: Haiku,rag_wrong_language,Q-18,,,ar,"The feedback does not say who received an incomplete order. One item describes a refund request for missing items from an order that went unanswered for two weeks, and another describes a payment charged for an order that was never confirmed, but neither names a recipient of a short delivery.",1 run,من استلم طلباً ناقصاً؟
+C1: Haiku,rag_wrong_language,Q-19,,,ar,"Yes, several items report the app freezing or hanging, including when opening ride history and while tracking an order, and one reports it crashing while tracking a ride. Another item says it crashes when adding a new card. These are only the closest matches, so this does not show how widespread the problem is.",1 run,هل يتوقف التطبيق أو يعلق أثناء الاستخدام؟
+C1: Haiku,summary_unsupported_claim,Fees & refunds,,,supported by sources,Customers (more than one) are charged late fees even after paying on time.,1 run,
+C1: Haiku,summary_unsupported_claim,Fees & refunds,,,supported by sources,Refund requests generally take weeks to arrive.,1 run,
+C1: Haiku,summary_unsupported_claim,Fees & refunds,,,supported by sources,Refund requests go unanswered by support.,1 run,
+C1: Haiku,summary_unsupported_claim,Delivery & order delays,,,supported by sources,Some orders also arrive incomplete.,1 run,
+C1: Haiku,summary_unsupported_claim,Integrations,,,supported by sources,CRM data syncing stopped working after recent changes.,1 run,
+C1: Haiku,summary_unsupported_claim,Missing or wrong items,,,supported by sources,Some customers say support stopped answering calls about these issues.,1 run,
+C1: Haiku,summary_unsupported_claim,Misleading listing details,,,supported by sources,Listings show pricing that differs from contract terms.,1 run,
+C1: Haiku,summary_unsupported_claim,Notifications & alerts,,,supported by sources,Payment reminders are among the notifications that arrive hours late.,1 run,
+C1: Haiku,summary_unsupported_claim,Onboarding & setup,,,supported by sources,Setting up single sign-on takes weeks for IT teams in general.,1 run,
+C1: Haiku,summary_unsupported_claim,Onboarding & setup,,,supported by sources,The setup documentation is outdated and no longer matches the current interface.,1 run,
+C1: Haiku,summary_unsupported_claim,Agent responsiveness,,,supported by sources,The lack of response lasts days or weeks.,1 run,
+C1: Haiku,summary_unsupported_claim,Customer support,,,supported by sources,Support chats close tickets without resolving the problem (stated as a general pattern).,1 run,
+C1: Haiku,summary_unsupported_claim,Customer support,,,supported by sources,A few customers say support replied quickly.,1 run,
+C1: Haiku,summary_unsupported_claim,Promotions & discounts,,,supported by sources,The discount did not appear on the receipt.,1 run,
+C2: Hybrid,theme,FB-009,standard,en,Fees & refunds,Agent responsiveness (1); Customer support (1),2/5,I requested a refund for the missing items in my order and nobody has gotten back to me after two weeks.
+C2: Hybrid,theme,FB-017,multi_issue,en,Outdated or inaccurate listings,Misleading listing details (5),5/5,"The listing said 'bills included' but the agent told me utilities are extra, and the photos were clearly from a different unit."
+C2: Hybrid,severity,FB-004,standard,en,High,Medium (5),5/5,The CSV export from the reports page fails every time with a server error when I select more than one month.
+C2: Hybrid,severity,FB-005,standard,en,Medium,High (3),3/5,The driver cancelled on me three times in a row during rush hour and I ended up being late for my meeting.
+C2: Hybrid,severity,FB-007,standard,en,Low,Medium (5),5/5,"The map search is broken on mobile, pins show up in the wrong neighbourhood."
+C2: Hybrid,severity,FB-011,multi_issue,en,High,Medium (5),5/5,"The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt."
+C2: Hybrid,severity,FB-015,multi_issue,en,Medium,High (5),5/5,My order came with two items missing and the live tracking showed the courier going the opposite direction for 20 minutes.
+C2: Hybrid,severity,FB-025,arabic_mixed,mixed,Low,Medium (5),5/5,الفلاتر مش شغالة صح، price range filter بيرجع listings أغلى بكتير من اللي حطيته.
+C2: Hybrid,severity,FB-026,arabic_mixed,ar,Medium,High (5),5/5,السائق ألغى الرحلة مرتين بدون أي سبب، واضطريت أطلب تاكسي عادي.
+C2: Hybrid,severity,FB-027,arabic_mixed,mixed,Medium,High (4),4/5,خدمة العملاء ممتازة but the refund took 3 weeks to show up في حسابي.
+C2: Hybrid,severity,FB-028,arabic_mixed,ar,High,Medium (4),4/5,التقارير لا يتم تصديرها إلى ملف إكسل، تظهر رسالة خطأ في كل مرة.
+C2: Hybrid,severity,FB-033,duplicate,en,High,Medium (4),4/5,Exporting reports to Excel fails with an error message every single time.
+C2: Hybrid,severity,FB-034,duplicate,mixed,Medium,High (5),5/5,Driver cancelled my ride twice for no reason، اضطريت آخد تاكسي.
+C2: Hybrid,severity,FB-036,sarcastic,en,Medium,High (5),5/5,"Great app, if you enjoy paying fees you didn't agree to."
+C2: Hybrid,duplicate_missed,FB-029,duplicate,en,FB-001,separate cluster,all,Waited almost an hour for my delivery and the food was cold when it got here.
+C2: Hybrid,unlabeled_merge,FB-030,duplicate,ar,no duplicate label,merged with FB-029,all,وصلني الطلب بعد تأخير طويل وكان الأكل بارد.
+C2: Hybrid,unlabeled_merge,FB-029,duplicate,en,no duplicate label,merged with FB-019,all,Waited almost an hour for my delivery and the food was cold when it got here.
+C2: Hybrid,retrieval_miss,Q-01,,,"FB-002, FB-020","UAE-002, FB-031, UAE-026, UAE-008, FB-012",2/3 items,Which customers were charged even though the order or payment did not go through?
+C2: Hybrid,retrieval_miss,Q-03,,,B2B-019,"FB-028, FB-004, FB-033, B2B-001, B2B-022",1/5 items,What goes wrong when exporting reports or data?
+C2: Hybrid,retrieval_miss,Q-06,,,FB-024,"UAE-026, UAE-008, UAE-002, FB-006, FB-031",1/3 items,Who was charged a late fee unfairly?
+C2: Hybrid,retrieval_miss,Q-07,,,UAE-027,"FB-013, UAE-006, B2B-020, UAE-017, FB-020",1/3 items,Do property agents fail to reply to messages and calls?
+C2: Hybrid,retrieval_miss,Q-08,,,FB-025,"UAE-018, FB-017, UAE-012, UAE-020, B2B-020",1/2 items,Do the price filters show listings above the budget?
+C2: Hybrid,retrieval_miss,Q-10,,,FB-011,"UAE-013, UAE-024, UAE-020, FB-017, UAE-012",1/2 items,Are promo codes being applied to the bill?
+C2: Hybrid,retrieval_miss,Q-13,,,B2B-011,"FB-031, FB-017, UAE-002, B2B-020, UAE-024",1/2 items,Who was billed something that does not match their contract or plan?
+C2: Hybrid,retrieval_miss,Q-18,,,"FB-015, UAE-004, UAE-025","FB-020, FB-009, UAE-014, B2B-005, FB-036",3/4 items,من استلم طلباً ناقصاً؟
+C2: Hybrid,retrieval_miss,Q-19,,,FB-012,"FB-023, UAE-028, FB-011, UAE-010, FB-010",1/5 items,هل يتوقف التطبيق أو يعلق أثناء الاستخدام؟
+C2: Hybrid,retrieval_miss,Q-20,,,FB-015,"UAE-028, B2B-003, B2B-020, B2B-027, UAE-003",1/2 items,ما مشاكل تتبع موقع المندوب؟
+C2: Hybrid,retrieval_miss,Q-21,,,UAE-024,"FB-025, FB-024, FB-027, FB-040, FB-017",1/2 items,هل الـ bills included في الإعلان غير صحيحة؟
+C2: Hybrid,rag_unsupported_claim,Q-03,,,supported by sources,The Excel export error occurs also in an Arabic-language report.,1 run,
+C2: Hybrid,rag_answerability,Q-13,,,answered,declined,1 run,Who was billed something that does not match their contract or plan?
+C2: Hybrid,summary_unsupported_claim,Delivery & order delays,,,supported by sources,"Other, non-food orders also arrive very late.",1 run,
+C2: Hybrid,summary_unsupported_claim,Search & filters,,,supported by sources,More than one customer says agents do not answer messages sent through the app.,1 run,
+C2: Hybrid,summary_unsupported_claim,Misleading listing details,,,supported by sources,Some customers (more than one) find that in-app pricing differs from their contract.,1 run,
+C2: Hybrid,summary_unsupported_claim,Notifications & alerts,,,supported by sources,Payment reminders do not arrive at all.,1 run,
+C2: Hybrid,summary_unsupported_claim,Integrations,,,supported by sources,Multiple admins report the settings page problem.,1 run,
+C2: Hybrid,summary_unsupported_claim,Onboarding & setup,,,supported by sources,Outdated screenshots (not matching the current UI) made SSO setup slow.,1 run,

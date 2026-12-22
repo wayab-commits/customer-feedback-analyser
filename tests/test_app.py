@@ -68,7 +68,6 @@ def test_first_load_makes_no_call_and_shows_the_synthetic_note(app):
     assert not app.exception and app.owner["keys"] == []
     assert "synthetic test data" in app.sidebar.info[0].value
     assert len(app.tabs) == 5
-    assert len(app.table) == 1
 
 
 @pytest.mark.parametrize("preset", PRESET_NAMES)
@@ -147,3 +146,25 @@ def test_missing_owner_key_is_explained(app):
     app.owner["settings"] = replace(app.owner["settings"], api_key=None)
     click(app, "Generate brief")
     assert "ANTHROPIC_API_KEY" in app.error[0].value
+
+
+def test_evals_tab_shows_saved_results(app, monkeypatch, tmp_path):
+    results = tmp_path / "evals" / "results"
+    results.mkdir(parents=True)
+    monkeypatch.setattr("src.config.ROOT", tmp_path)
+    assert "has not been run" in " ".join(i.value for i in app.run().info)
+
+    info = {"created": "2026-12-22T10:00:00", "runs": 5, "models": {"sonnet": "s", "haiku": "h"}}
+    (results / "run_info.json").write_text(json.dumps(info))
+    (results / "results.csv").write_text(
+        "config,metric,value,display,target,passed\n"
+        "A,Cost per 1,0.7,$0.70,< $0.50,False\n"
+        "A,Median latency,9,9.0 s,,\n"
+    )
+    app.run()
+    assert not app.exception
+    gates, details = (table.value for table in app.table)
+    assert gates.iloc[0].to_dict() == {
+        "Metric": "Cost per 1", "Target": r"< \$0.50", "A": r"\$0.70 ❌"
+    }
+    assert details.iloc[0]["A"] == "9.0 s"

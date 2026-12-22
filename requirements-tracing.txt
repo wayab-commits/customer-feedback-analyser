@@ -1,0 +1,10 @@
+# Optional: send traces of every Claude call to a Phoenix server on this machine.
+#   1. pip install -r requirements-tracing.txt
+#   2. Install and start Phoenix in its own environment, because it would downgrade
+#      the anthropic SDK in this one:
+#        python -m venv .venv-phoenix
+#        .venv-phoenix/bin/pip install arize-phoenix
+#        PHOENIX_HOST=127.0.0.1 .venv-phoenix/bin/phoenix serve
+#   3. Set ENABLE_PHOENIX=true in .env, then open http://localhost:6006
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2

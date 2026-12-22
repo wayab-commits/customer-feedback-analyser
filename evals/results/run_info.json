@@ -1,0 +1,9 @@
+{
+  "created": "2026-12-22T20:20:36+00:00",
+  "models": {
+    "sonnet": "claude-sonnet-5-6",
+    "haiku": "claude-haiku-5-5"
+  },
+  "runs": 5,
+  "spent_usd": 2.9726114
+}

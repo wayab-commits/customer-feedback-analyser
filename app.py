@@ -1,8 +1,10 @@
 """Streamlit entry point: streamlit run app.py"""
 from __future__ import annotations
 
+import csv
 import hashlib
 import html
+import json
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from typing import Any
@@ -12,7 +14,7 @@ import streamlit as st
 
 from src.brief import SEVERITY_WEIGHTS, format_slack
 from src.clustering import embed, load_model
-from src.config import ConfigError, get_settings
+from src.config import ROOT, ConfigError, get_settings
 from src.ingest import PRESETS, IngestError, load_csv
 from src.llm import ModelCallFailed
 from src.pipeline import run_pipeline
@@ -20,15 +22,18 @@ from src.rag import answer_question, retrieve
 from src.schemas import BriefTheme, Citation, Severity, TicketDraft, TicketStatus
 from src.telemetry import RunLog, RunTotals
 from src.ticket_draft import PRIORITIES, draft_ticket, edit_ticket, to_json, to_markdown
+from src.tracing import check_tracing
 
 UPLOAD = "Upload a CSV"
 SYNTHETIC_NOTE = "All sample data is synthetic test data written for this project."
+EVAL_RESULTS = ROOT / "evals" / "results"
 NO_BRIEF = "Generate a brief in the Morning Brief tab first."
 
 st.set_page_config(page_title="Customer Feedback Analyser", page_icon="📋", layout="centered")
 
 try:
     settings = get_settings()
+    check_tracing(settings)
 except ConfigError as exc:
     st.error(f"Configuration problem: {exc}")
     st.stop()
@@ -358,28 +363,42 @@ def edit_form(entry: dict[str, Any], sources: dict[str, str], widget: str) -> No
         st.rerun()
 
 
+def escape_dollars(text: str) -> str:
+    """Two dollar signs in one Markdown text would be shown as a formula."""
+    return text.replace("$", r"\$")
+
+
+def show_table(rows: dict[str, dict[str, str]]) -> None:
+    st.table([{k: escape_dollars(v) for k, v in row.items()} for row in rows.values()])
+
+
 def evals_tab() -> None:
-    st.info("The benchmark has not been run yet. Results will appear here.")
-    gates = settings.gates
-    targets = {
-        "Theme accuracy": f"≥ {gates.min_theme_accuracy:.0%}",
-        "Ungrounded quotes": f"< {gates.max_ungrounded_quote_rate:.0%}",
-        "Retrieval recall@5": f"≥ {gates.min_recall_at_5:.0%}",
-        "Cost per 100 tickets": f"< ${gates.max_cost_per_100_usd:.2f}",
-        "Latency per 100 tickets": f"< {gates.max_latency_per_100_s:g} s",
-    }
-    st.table(
-        [
-            {
-                "Metric": metric,
-                "Target": target,
-                "A: Sonnet": "Pending",
-                "B: Sonnet, refined": "Pending",
-                "C: Haiku or hybrid": "Pending",
-            }
-            for metric, target in targets.items()
-        ]
+    path = EVAL_RESULTS / "results.csv"
+    if not path.exists():
+        st.info("The benchmark has not been run yet. Run python evals/run_evals.py.")
+        return
+    info = json.loads((EVAL_RESULTS / "run_info.json").read_text(encoding="utf-8"))
+    st.caption(
+        f"Run on {info['created'][:10]} · {info['runs']} batches of 100 items per config · "
+        f"40 labeled cases · Sonnet: {info['models']['sonnet']} · Haiku: {info['models']['haiku']}"
     )
+    gates: dict[str, dict[str, str]] = {}
+    details: dict[str, dict[str, str]] = {}
+    with path.open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            mark = {"True": " ✅", "False": " ❌"}.get(row["passed"], "")
+            table = gates if row["target"] else details
+            line = table.setdefault(row["metric"], {"Metric": row["metric"]})
+            if row["target"]:
+                line["Target"] = row["target"]
+            line[row["config"]] = row["display"] + mark
+    st.subheader("Ship gates")
+    show_table(gates)
+    with st.expander("All other metrics"):
+        show_table(details)
+    findings = EVAL_RESULTS / "findings.md"
+    if findings.exists():
+        st.markdown(escape_dollars(findings.read_text(encoding="utf-8")))
 
 
 # --- Page --------------------------------------------------------------------

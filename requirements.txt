@@ -8,5 +8,4 @@ pydantic==2.14.4
 python-dotenv==1.2.4
 scikit-learn==1.10.0
 pytest==9.2.0
-# Optional tracing
-# arize-phoenix>=5.0
+# Optional tracing: see requirements-tracing.txt

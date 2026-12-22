@@ -8,7 +8,13 @@ import anthropic
 
 from src.brief import build_brief
 from src.clustering import Cluster, Embedder, cluster_items
-from src.extraction import ExtractionResult, extract_feedback
+from src.extraction import (
+    REFINED_PROMPT,
+    SYSTEM_PROMPT,
+    ExtractionResult,
+    extract_feedback,
+    unify_clusters,
+)
 from src.schemas import FeedbackItem, MorningBrief
 from src.telemetry import RunLog, RunTotals
 
@@ -18,6 +24,7 @@ class PipelineResult:
     brief: MorningBrief
     clusters: list[Cluster]
     extraction: ExtractionResult
+    raw_extraction: ExtractionResult  # before clusters were unified; the same if they were not
     totals: RunTotals
 
 
@@ -27,13 +34,23 @@ def run_pipeline(
     client: anthropic.Anthropic,
     log: RunLog,
     embedder: Embedder | None = None,
+    *,
+    extraction_model: str | None = None,
+    writer_model: str | None = None,
+    refined: bool = False,
 ) -> PipelineResult:
-    """Create a new `RunLog` for each run: its clock starts when it is created."""
+    """Create a new `RunLog` for each run: its clock starts when it is created.
+
+    `refined` uses the Config B prompt and gives each near-duplicate cluster one theme and
+    severity. The app uses the defaults: Haiku extraction, Sonnet summaries, not refined.
+    """
     try:
         clusters = cluster_items(items, log.settings, embedder)
         cluster_ids = {i: cluster.cluster_id for cluster in clusters for i in cluster.member_ids}
-        extraction = extract_feedback(items, cluster_ids, client, log)
-        brief = build_brief(items, extraction, client, log, dataset)
+        prompt = REFINED_PROMPT if refined else SYSTEM_PROMPT
+        raw = extract_feedback(items, cluster_ids, client, log, extraction_model, prompt)
+        extraction = unify_clusters(raw) if refined else raw
+        brief = build_brief(items, extraction, client, log, dataset, writer_model)
     finally:
         totals = log.finish(items=len(items))
-    return PipelineResult(brief, clusters, extraction, totals)
+    return PipelineResult(brief, clusters, extraction, raw, totals)

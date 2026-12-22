@@ -1,0 +1,147 @@
+{
+  "metadata": {
+    "status": "DRAFT: labels written by Claude, pending review by Ayman",
+    "corpus": "evals/golden_dataset.json (40) plus both presets in data/ (55)",
+    "rule": "relevant_ids lists every item that helps answer the question, at most 5. An empty list means the feedback cannot answer it. Labels were written before any retrieval was run."
+  },
+  "queries": [
+    {
+      "id": "Q-01",
+      "language": "en",
+      "question": "Which customers were charged even though the order or payment did not go through?",
+      "relevant_ids": ["FB-002", "FB-020", "FB-031"]
+    },
+    {
+      "id": "Q-02",
+      "language": "en",
+      "question": "Who was charged twice for the same payment?",
+      "relevant_ids": ["UAE-002", "UAE-026"]
+    },
+    {
+      "id": "Q-03",
+      "language": "en",
+      "question": "What goes wrong when exporting reports or data?",
+      "relevant_ids": ["FB-004", "FB-028", "FB-033", "B2B-001", "B2B-019"]
+    },
+    {
+      "id": "Q-04",
+      "language": "en",
+      "question": "Is the dashboard slow to load?",
+      "relevant_ids": ["FB-010", "B2B-006"]
+    },
+    {
+      "id": "Q-05",
+      "language": "en",
+      "question": "What problems do people have with verification codes at login?",
+      "relevant_ids": ["FB-016", "FB-022", "UAE-023", "B2B-013"]
+    },
+    {
+      "id": "Q-06",
+      "language": "en",
+      "question": "Who was charged a late fee unfairly?",
+      "relevant_ids": ["FB-006", "FB-024", "UAE-008"]
+    },
+    {
+      "id": "Q-07",
+      "language": "en",
+      "question": "Do property agents fail to reply to messages and calls?",
+      "relevant_ids": ["FB-013", "UAE-006", "UAE-027"]
+    },
+    {
+      "id": "Q-08",
+      "language": "en",
+      "question": "Do the price filters show listings above the budget?",
+      "relevant_ids": ["FB-025", "UAE-018"]
+    },
+    {
+      "id": "Q-09",
+      "language": "en",
+      "question": "How long are customers waiting for refunds?",
+      "relevant_ids": ["FB-009", "FB-027", "UAE-011"]
+    },
+    {
+      "id": "Q-10",
+      "language": "en",
+      "question": "Are promo codes being applied to the bill?",
+      "relevant_ids": ["FB-011", "UAE-013"]
+    },
+    {
+      "id": "Q-11",
+      "language": "en",
+      "question": "Did Slack updates stop arriving?",
+      "relevant_ids": ["FB-018", "B2B-004"]
+    },
+    {
+      "id": "Q-12",
+      "language": "en",
+      "question": "Are users being logged out unexpectedly?",
+      "relevant_ids": ["FB-014", "B2B-002"]
+    },
+    {
+      "id": "Q-13",
+      "language": "en",
+      "question": "Who was billed something that does not match their contract or plan?",
+      "relevant_ids": ["B2B-011", "B2B-020"]
+    },
+    {
+      "id": "Q-14",
+      "language": "ar",
+      "question": "ما الشكاوى عن وصول الطعام بارداً؟",
+      "relevant_ids": ["FB-001", "FB-019", "FB-029", "FB-030", "UAE-025"]
+    },
+    {
+      "id": "Q-15",
+      "language": "ar",
+      "question": "هل توجد إعلانات قديمة لشقق مؤجرة بالفعل؟",
+      "relevant_ids": ["FB-003", "FB-021", "FB-032", "UAE-012"]
+    },
+    {
+      "id": "Q-16",
+      "language": "ar",
+      "question": "من ألغى السائق رحلته؟",
+      "relevant_ids": ["FB-005", "FB-026", "FB-034", "UAE-001", "UAE-022"]
+    },
+    {
+      "id": "Q-17",
+      "language": "ar",
+      "question": "هل صور العقارات مختلفة عن الواقع؟",
+      "relevant_ids": ["FB-017", "UAE-009"]
+    },
+    {
+      "id": "Q-18",
+      "language": "ar",
+      "question": "من استلم طلباً ناقصاً؟",
+      "relevant_ids": ["FB-009", "FB-015", "UAE-004", "UAE-025"]
+    },
+    {
+      "id": "Q-19",
+      "language": "ar",
+      "question": "هل يتوقف التطبيق أو يعلق أثناء الاستخدام؟",
+      "relevant_ids": ["FB-011", "FB-012", "FB-023", "UAE-010", "UAE-028"]
+    },
+    {
+      "id": "Q-20",
+      "language": "ar",
+      "question": "ما مشاكل تتبع موقع المندوب؟",
+      "relevant_ids": ["FB-015", "UAE-028"]
+    },
+    {
+      "id": "Q-21",
+      "language": "mixed",
+      "question": "هل الـ bills included في الإعلان غير صحيحة؟",
+      "relevant_ids": ["FB-017", "UAE-024"]
+    },
+    {
+      "id": "Q-22",
+      "language": "en",
+      "question": "Do customers want a Windows desktop app?",
+      "relevant_ids": []
+    },
+    {
+      "id": "Q-23",
+      "language": "ar",
+      "question": "هل يطلب العملاء الدفع بالعملات المشفرة؟",
+      "relevant_ids": []
+    }
+  ]
+}

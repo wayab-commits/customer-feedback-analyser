@@ -4,8 +4,8 @@ from dataclasses import replace
 import anthropic
 import pytest
 
-from src.extraction import extract_feedback
-from src.schemas import Language
+from src.extraction import ExtractionResult, extract_feedback, unify_clusters
+from src.schemas import ExtractedFeedback, Language, Theme
 
 
 def sent_ids(body):
@@ -105,3 +105,52 @@ def test_batch_size_comes_from_settings(feedback, extracted, make_client, log):
     client = make_client(lambda body: {"items": [extracted(i) for i in sent_ids(body)]})
     run([feedback("A"), feedback("B")], client, log)
     assert log.totals().calls == 2
+
+
+def unified(*items):
+    """Run unify_clusters on (cluster_id, theme, severity, extra fields) tuples."""
+    extraction = ExtractionResult(
+        items=[
+            ExtractedFeedback(
+                source_id=f"F{n}",
+                theme=theme,
+                severity=severity,
+                cluster_id=cluster,
+                language=Language.EN,
+                **{
+                    "secondary_themes": [],
+                    "feature_area": "",
+                    "quotes": [],
+                    "sentiment": "negative",
+                    "is_noise": False,
+                    **extra,
+                },
+            )
+            for n, (cluster, theme, severity, extra) in enumerate(items)
+        ],
+        failures=[],
+    )
+    return unify_clusters(extraction).items
+
+
+def test_cluster_takes_the_majority_and_keeps_the_losing_theme():
+    items = unified(
+        (1, Theme.PAYMENTS, "High", {}),
+        (1, Theme.FEES_REFUNDS, "Medium", {}),
+        (1, Theme.PAYMENTS, "High", {}),
+        (2, Theme.LOGIN, "Low", {}),
+    )
+    assert [i.theme for i in items] == [Theme.PAYMENTS] * 3 + [Theme.LOGIN]
+    assert [i.severity.value for i in items] == ["High", "High", "High", "Low"]
+    assert items[1].secondary_themes == [Theme.FEES_REFUNDS]
+
+
+def test_cluster_ties_go_to_the_more_severe_item():
+    items = unified((1, Theme.FEES_REFUNDS, "Medium", {}), (1, Theme.PAYMENTS, "High", {}))
+    assert {i.theme for i in items} == {Theme.PAYMENTS}
+    assert {i.severity.value for i in items} == {"High"}
+
+
+def test_noise_does_not_vote():
+    items = unified((1, Theme.NOISE, "Low", {"is_noise": True}), (1, Theme.LOGIN, "High", {}))
+    assert [i.theme for i in items] == [Theme.NOISE, Theme.LOGIN]

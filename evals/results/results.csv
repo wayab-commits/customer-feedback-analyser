@@ -1,0 +1,93 @@
+config,metric,value,display,target,passed
+A: Sonnet baseline,Theme accuracy,0.9,90.0% (88% to 92%),≥ 90%,True
+A: Sonnet baseline,"Theme accuracy, any labeled theme counts",1.0,100.0%,,
+A: Sonnet baseline,Severity accuracy,0.825,82.5%,,
+A: Sonnet baseline,Severity accuracy: en (27 cases),0.8444444444444444,84.4%,,
+A: Sonnet baseline,Severity accuracy: ar (7 cases),0.8857142857142857,88.6%,,
+A: Sonnet baseline,Severity accuracy: mixed (6 cases),0.6666666666666666,66.7%,,
+A: Sonnet baseline,Secondary themes: precision,0.3333333333333333,33.3%,,
+A: Sonnet baseline,Secondary themes: recall,0.5,50.0%,,
+A: Sonnet baseline,Quotes found verbatim (model output),1.0,100.0% of 566,,
+A: Sonnet baseline,Ungrounded quotes shown to user,0.0,0.0%,< 2%,True
+A: Sonnet baseline,Duplicate pairs merged,0.8333333333333334,5 of 6,,
+A: Sonnet baseline,Unlabeled golden pairs merged,2,2,,
+A: Sonnet baseline,"Duplicate pairs with equal labels, before cluster vote",0.9666666666666667,96.7%,,
+A: Sonnet baseline,"Duplicate pairs with equal labels, after",0.9666666666666667,96.7%,,
+A: Sonnet baseline,RAG recall@5,0.7626984126984127,76.3%,≥ 85%,False
+A: Sonnet baseline,RAG faithfulness (claims supported),0.9864864864864865,98.6% of 74,,
+A: Sonnet baseline,RAG answered or declined correctly,0.9565217391304348,22 of 23,,
+A: Sonnet baseline,RAG answered in the question's language,1.0,22 of 22,,
+A: Sonnet baseline,Brief summary faithfulness (claims supported),0.9692307692307692,96.9% of 65,,
+A: Sonnet baseline,"Cost per 1,000 tickets",1.7349080000000001,$1.73,< $0.50,False
+A: Sonnet baseline,P95 latency per 100 tickets,18.360796550521627,18.4 s,< 10 s,False
+A: Sonnet baseline,Median latency per 100 tickets,18.07479125005193,18.1 s,,
+A: Sonnet baseline,Failed model calls,0,0,,
+B: Sonnet refined,Theme accuracy,0.895,89.5% (88% to 90%),≥ 90%,False
+B: Sonnet refined,"Theme accuracy, any labeled theme counts",1.0,100.0%,,
+B: Sonnet refined,Severity accuracy,0.85,85.0%,,
+B: Sonnet refined,Severity accuracy: en (27 cases),0.8444444444444444,84.4%,,
+B: Sonnet refined,Severity accuracy: ar (7 cases),0.9428571428571428,94.3%,,
+B: Sonnet refined,Severity accuracy: mixed (6 cases),0.7666666666666667,76.7%,,
+B: Sonnet refined,Secondary themes: precision,0.3,30.0%,,
+B: Sonnet refined,Secondary themes: recall,0.45,45.0%,,
+B: Sonnet refined,Quotes found verbatim (model output),1.0,100.0% of 555,,
+B: Sonnet refined,Ungrounded quotes shown to user,0.0,0.0%,< 2%,True
+B: Sonnet refined,Duplicate pairs merged,0.8333333333333334,5 of 6,,
+B: Sonnet refined,Unlabeled golden pairs merged,2,2,,
+B: Sonnet refined,"Duplicate pairs with equal labels, before cluster vote",0.9333333333333333,93.3%,,
+B: Sonnet refined,"Duplicate pairs with equal labels, after",1.0,100.0%,,
+B: Sonnet refined,RAG recall@5,0.7626984126984127,76.3%,≥ 85%,False
+B: Sonnet refined,RAG faithfulness (claims supported),0.9864864864864865,98.6% of 74,,
+B: Sonnet refined,RAG answered or declined correctly,0.9565217391304348,22 of 23,,
+B: Sonnet refined,RAG answered in the question's language,1.0,22 of 22,,
+B: Sonnet refined,Brief summary faithfulness (claims supported),0.9696969696969697,97.0% of 66,,
+B: Sonnet refined,"Cost per 1,000 tickets",1.883168,$1.88,< $0.50,False
+B: Sonnet refined,P95 latency per 100 tickets,18.849637875379994,18.8 s,< 10 s,False
+B: Sonnet refined,Median latency per 100 tickets,17.10492366703693,17.1 s,,
+B: Sonnet refined,Failed model calls,0,0,,
+C1: Haiku,Theme accuracy,0.965,96.5% (95% to 98%),≥ 90%,True
+C1: Haiku,"Theme accuracy, any labeled theme counts",0.99,99.0%,,
+C1: Haiku,Severity accuracy,0.74,74.0%,,
+C1: Haiku,Severity accuracy: en (27 cases),0.7851851851851852,78.5%,,
+C1: Haiku,Severity accuracy: ar (7 cases),0.7428571428571429,74.3%,,
+C1: Haiku,Severity accuracy: mixed (6 cases),0.5333333333333333,53.3%,,
+C1: Haiku,Secondary themes: precision,0.3855421686746988,38.6%,,
+C1: Haiku,Secondary themes: recall,0.8,80.0%,,
+C1: Haiku,Quotes found verbatim (model output),1.0,100.0% of 593,,
+C1: Haiku,Ungrounded quotes shown to user,0.0,0.0%,< 2%,True
+C1: Haiku,Duplicate pairs merged,0.8333333333333334,5 of 6,,
+C1: Haiku,Unlabeled golden pairs merged,2,2,,
+C1: Haiku,"Duplicate pairs with equal labels, before cluster vote",0.6666666666666666,66.7%,,
+C1: Haiku,"Duplicate pairs with equal labels, after",1.0,100.0%,,
+C1: Haiku,RAG recall@5,0.7626984126984127,76.3%,≥ 85%,False
+C1: Haiku,RAG faithfulness (claims supported),0.8169014084507042,81.7% of 71,,
+C1: Haiku,RAG answered or declined correctly,0.9565217391304348,22 of 23,,
+C1: Haiku,RAG answered in the question's language,0.7727272727272727,17 of 22,,
+C1: Haiku,Brief summary faithfulness (claims supported),0.8157894736842105,81.6% of 76,,
+C1: Haiku,"Cost per 1,000 tickets",0.0918834,$0.09,< $0.50,True
+C1: Haiku,P95 latency per 100 tickets,19.248994266614318,19.2 s,< 10 s,False
+C1: Haiku,Median latency per 100 tickets,17.627766874968074,17.6 s,,
+C1: Haiku,Failed model calls,0,0,,
+C2: Hybrid,Theme accuracy,0.965,96.5% (95% to 98%),≥ 90%,True
+C2: Hybrid,"Theme accuracy, any labeled theme counts",0.99,99.0%,,
+C2: Hybrid,Severity accuracy,0.725,72.5%,,
+C2: Hybrid,Severity accuracy: en (27 cases),0.762962962962963,76.3%,,
+C2: Hybrid,Severity accuracy: ar (7 cases),0.7428571428571429,74.3%,,
+C2: Hybrid,Severity accuracy: mixed (6 cases),0.5333333333333333,53.3%,,
+C2: Hybrid,Secondary themes: precision,0.4230769230769231,42.3%,,
+C2: Hybrid,Secondary themes: recall,0.825,82.5%,,
+C2: Hybrid,Quotes found verbatim (model output),1.0,100.0% of 584,,
+C2: Hybrid,Ungrounded quotes shown to user,0.0,0.0%,< 2%,True
+C2: Hybrid,Duplicate pairs merged,0.8333333333333334,5 of 6,,
+C2: Hybrid,Unlabeled golden pairs merged,2,2,,
+C2: Hybrid,"Duplicate pairs with equal labels, before cluster vote",0.6666666666666666,66.7%,,
+C2: Hybrid,"Duplicate pairs with equal labels, after",1.0,100.0%,,
+C2: Hybrid,RAG recall@5,0.7626984126984127,76.3%,≥ 85%,False
+C2: Hybrid,RAG faithfulness (claims supported),0.9864864864864865,98.6% of 74,,
+C2: Hybrid,RAG answered or declined correctly,0.9565217391304348,22 of 23,,
+C2: Hybrid,RAG answered in the question's language,1.0,22 of 22,,
+C2: Hybrid,Brief summary faithfulness (claims supported),0.9259259259259259,92.6% of 81,,
+C2: Hybrid,"Cost per 1,000 tickets",0.279812,$0.28,< $0.50,True
+C2: Hybrid,P95 latency per 100 tickets,20.028829024964942,20.0 s,< 10 s,False
+C2: Hybrid,Median latency per 100 tickets,17.90865279105492,17.9 s,,
+C2: Hybrid,Failed model calls,0,0,,
