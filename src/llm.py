@@ -61,8 +61,13 @@ def request_json(
     system: str,
     payload: Any,
     schema: type[BaseModel],
+    thinking: bool = True,
 ) -> str:
-    """Return the raw JSON text of a schema-constrained answer. The caller validates it."""
+    """Return the raw JSON text of a schema-constrained answer. The caller validates it.
+
+    `thinking=False` works on Haiku only: current Sonnet models reject it.
+    """
+    options: dict[str, Any] = {} if thinking else {"thinking": {"type": "disabled"}}
     message = send(
         client,
         log,
@@ -74,6 +79,7 @@ def request_json(
             "effort": "low",
             "format": {"type": "json_schema", "schema": anthropic.transform_schema(schema)},
         },
+        **options,
     )
     # Responses can start with thinking blocks, so select by type, not position.
     return "".join(block.text for block in message.content if block.type == "text")

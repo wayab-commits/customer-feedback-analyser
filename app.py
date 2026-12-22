@@ -7,6 +7,7 @@ import html
 import json
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 import anthropic
@@ -18,7 +19,7 @@ from src.config import ROOT, ConfigError, get_settings
 from src.ingest import PRESETS, IngestError, load_csv
 from src.llm import ModelCallFailed
 from src.pipeline import run_pipeline
-from src.rag import answer_question, retrieve
+from src.rag import answer_question, rerank, retrieve
 from src.schemas import BriefTheme, Citation, Severity, TicketDraft, TicketStatus
 from src.telemetry import RunLog, RunTotals
 from src.ticket_draft import PRIORITIES, draft_ticket, edit_ticket, to_json, to_markdown
@@ -224,8 +225,10 @@ def ask_tab(key: str, dataset: dict[str, Any]) -> None:
     if asked and question:
         dataset["answer"] = None
         with st.spinner("Searching the feedback..."), model_run(dataset["api_key"]) as (client, log):
-            found = retrieve(question, dataset["loaded"].items, dataset["vectors"], settings)
+            candidates = retrieve(question, dataset["loaded"].items, dataset["vectors"], settings)
+            found = []
             try:
+                found = rerank(question, candidates, client, log)
                 answer = answer_question(question, found, client, log)
             finally:
                 totals = log.finish(items=len(found))
@@ -372,19 +375,12 @@ def show_table(rows: dict[str, dict[str, str]]) -> None:
     st.table([{k: escape_dollars(v) for k, v in row.items()} for row in rows.values()])
 
 
-def evals_tab() -> None:
-    path = EVAL_RESULTS / "results.csv"
-    if not path.exists():
-        st.info("The benchmark has not been run yet. Run python evals/run_evals.py.")
-        return
-    info = json.loads((EVAL_RESULTS / "run_info.json").read_text(encoding="utf-8"))
-    st.caption(
-        f"Run on {info['created'][:10]} · {info['runs']} batches of 100 items per config · "
-        f"40 labeled cases · Sonnet: {info['models']['sonnet']} · Haiku: {info['models']['haiku']}"
-    )
+def show_benchmark(folder: Path, title: str, note: str) -> None:
+    """The ship gates and other metrics that evals/run_evals.py saved in `folder`."""
+    info = json.loads((folder / "run_info.json").read_text(encoding="utf-8"))
     gates: dict[str, dict[str, str]] = {}
     details: dict[str, dict[str, str]] = {}
-    with path.open(encoding="utf-8", newline="") as file:
+    with (folder / "results.csv").open(encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
             mark = {"True": " ✅", "False": " ❌"}.get(row["passed"], "")
             table = gates if row["target"] else details
@@ -392,10 +388,26 @@ def evals_tab() -> None:
             if row["target"]:
                 line["Target"] = row["target"]
             line[row["config"]] = row["display"] + mark
-    st.subheader("Ship gates")
+    st.subheader(title)
+    st.caption(
+        f"{note} Run on {info['created'][:10]}, {info['runs']} batches of 100 items per config, "
+        f"40 labeled cases. {info['models']['sonnet']} and {info['models']['haiku']}."
+    )
     show_table(gates)
     with st.expander("All other metrics"):
         show_table(details)
+
+
+def evals_tab() -> None:
+    if not (EVAL_RESULTS / "results.csv").exists():
+        st.info("The benchmark has not been run yet. Run python evals/run_evals.py.")
+        return
+    after = EVAL_RESULTS / "after"
+    if (after / "results.csv").exists():
+        show_benchmark(
+            after, "Hybrid before and after the fixes", "Both versions ran in alternation."
+        )
+    show_benchmark(EVAL_RESULTS, "Baseline: all models", "Before the fixes.")
     findings = EVAL_RESULTS / "findings.md"
     if findings.exists():
         st.markdown(escape_dollars(findings.read_text(encoding="utf-8")))

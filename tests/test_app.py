@@ -1,5 +1,6 @@
 """Drive the real app page with a fake network and fake embeddings."""
 import json
+import shutil
 from dataclasses import replace
 from functools import partial
 
@@ -168,3 +169,13 @@ def test_evals_tab_shows_saved_results(app, monkeypatch, tmp_path):
         "Metric": "Cost per 1", "Target": r"< \$0.50", "A": r"\$0.70 ❌"
     }
     assert details.iloc[0]["A"] == "9.0 s"
+
+    shutil.copytree(results, tmp_path / "after")
+    (tmp_path / "after").rename(results / "after")
+    app.run()
+    assert not app.exception
+    assert [s.value for s in app.subheader] == [
+        "Hybrid before and after the fixes",
+        "Baseline: all models",
+    ]
+    assert len(app.table) == 4

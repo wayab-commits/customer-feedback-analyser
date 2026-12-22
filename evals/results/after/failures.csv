@@ -1,0 +1,60 @@
+config,kind,case_id,edge_case,language,expected,got,count,text
+C2: Hybrid,theme,FB-004,standard,en,Bugs & app crashes,Performance & speed (1),1/10,The CSV export from the reports page fails every time with a server error when I select more than one month.
+C2: Hybrid,theme,FB-009,standard,en,Fees & refunds,Customer support (1),1/10,I requested a refund for the missing items in my order and nobody has gotten back to me after two weeks.
+C2: Hybrid,theme,FB-017,multi_issue,en,Outdated or inaccurate listings,Misleading listing details (10),10/10,"The listing said 'bills included' but the agent told me utilities are extra, and the photos were clearly from a different unit."
+C2: Hybrid,severity,FB-004,standard,en,High,Medium (9),9/10,The CSV export from the reports page fails every time with a server error when I select more than one month.
+C2: Hybrid,severity,FB-005,standard,en,Medium,High (4),4/10,The driver cancelled on me three times in a row during rush hour and I ended up being late for my meeting.
+C2: Hybrid,severity,FB-007,standard,en,Low,Medium (10),10/10,"The map search is broken on mobile, pins show up in the wrong neighbourhood."
+C2: Hybrid,severity,FB-011,multi_issue,en,High,Medium (10),10/10,"The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt."
+C2: Hybrid,severity,FB-015,multi_issue,en,Medium,High (10),10/10,My order came with two items missing and the live tracking showed the courier going the opposite direction for 20 minutes.
+C2: Hybrid,severity,FB-025,arabic_mixed,mixed,Low,Medium (10),10/10,الفلاتر مش شغالة صح، price range filter بيرجع listings أغلى بكتير من اللي حطيته.
+C2: Hybrid,severity,FB-026,arabic_mixed,ar,Medium,High (10),10/10,السائق ألغى الرحلة مرتين بدون أي سبب، واضطريت أطلب تاكسي عادي.
+C2: Hybrid,severity,FB-027,arabic_mixed,mixed,Medium,High (9),9/10,خدمة العملاء ممتازة but the refund took 3 weeks to show up في حسابي.
+C2: Hybrid,severity,FB-028,arabic_mixed,ar,High,Medium (10),10/10,التقارير لا يتم تصديرها إلى ملف إكسل، تظهر رسالة خطأ في كل مرة.
+C2: Hybrid,severity,FB-033,duplicate,en,High,Medium (10),10/10,Exporting reports to Excel fails with an error message every single time.
+C2: Hybrid,severity,FB-034,duplicate,mixed,Medium,High (10),10/10,Driver cancelled my ride twice for no reason، اضطريت آخد تاكسي.
+C2: Hybrid,severity,FB-036,sarcastic,en,Medium,High (10),10/10,"Great app, if you enjoy paying fees you didn't agree to."
+C2: Hybrid,severity,FB-038,sarcastic,en,Low,Medium (1),1/10,"Wow, another update that moved all my buttons around. Exactly what I needed on a Monday."
+C2: Hybrid,duplicate_missed,FB-029,duplicate,en,FB-001,separate cluster,all,Waited almost an hour for my delivery and the food was cold when it got here.
+C2: Hybrid,unlabeled_merge,FB-030,duplicate,ar,no duplicate label,merged with FB-029,all,وصلني الطلب بعد تأخير طويل وكان الأكل بارد.
+C2: Hybrid,unlabeled_merge,FB-029,duplicate,en,no duplicate label,merged with FB-019,all,Waited almost an hour for my delivery and the food was cold when it got here.
+C2: Hybrid,retrieval_miss,Q-01,,,"FB-002 (1), FB-020 (1)","UAE-002, FB-031, UAE-026, UAE-008, FB-012",1/1,Which customers were charged even though the order or payment did not go through?
+C2: Hybrid,retrieval_miss,Q-03,,,B2B-019 (1),"FB-028, FB-004, FB-033, B2B-001, B2B-022",1/1,What goes wrong when exporting reports or data?
+C2: Hybrid,retrieval_miss,Q-06,,,FB-024 (1),"UAE-026, UAE-008, UAE-002, FB-006, FB-031",1/1,Who was charged a late fee unfairly?
+C2: Hybrid,retrieval_miss,Q-07,,,UAE-027 (1),"FB-013, UAE-006, B2B-020, UAE-017, FB-020",1/1,Do property agents fail to reply to messages and calls?
+C2: Hybrid,retrieval_miss,Q-08,,,FB-025 (1),"UAE-018, FB-017, UAE-012, UAE-020, B2B-020",1/1,Do the price filters show listings above the budget?
+C2: Hybrid,retrieval_miss,Q-10,,,FB-011 (1),"UAE-013, UAE-024, UAE-020, FB-017, UAE-012",1/1,Are promo codes being applied to the bill?
+C2: Hybrid,retrieval_miss,Q-13,,,B2B-011 (1),"FB-031, FB-017, UAE-002, B2B-020, UAE-024",1/1,Who was billed something that does not match their contract or plan?
+C2: Hybrid,retrieval_miss,Q-18,,,"FB-015 (1), UAE-004 (1), UAE-025 (1)","FB-020, FB-009, UAE-014, B2B-005, FB-036",1/1,من استلم طلباً ناقصاً؟
+C2: Hybrid,retrieval_miss,Q-19,,,FB-012 (1),"FB-023, UAE-028, FB-011, UAE-010, FB-010",1/1,هل يتوقف التطبيق أو يعلق أثناء الاستخدام؟
+C2: Hybrid,retrieval_miss,Q-20,,,FB-015 (1),"UAE-028, B2B-003, B2B-020, B2B-027, UAE-003",1/1,ما مشاكل تتبع موقع المندوب؟
+C2: Hybrid,retrieval_miss,Q-21,,,UAE-024 (1),"FB-025, FB-024, FB-027, FB-040, FB-017",1/1,هل الـ bills included في الإعلان غير صحيحة؟
+C2: Hybrid,rag_answerability,Q-13,,,answered,declined,1 run,Who was billed something that does not match their contract or plan?
+C2: Hybrid,summary_unsupported_claim,Delivery & order delays,,,supported by sources,Orders other than food also arrive well after the expected time.,1 run,
+C2: Hybrid,summary_unsupported_claim,Onboarding & setup,,,supported by sources,The documentation has screenshots that do not match the current UI.,1 run,
+C2: Hybrid,summary_unsupported_claim,Onboarding & setup,,,supported by sources,Mismatched screenshots make setup slow.,1 run,
+C2: Hybrid,summary_unsupported_claim,Onboarding & setup,,,supported by sources,Documentation problems slow down setup tasks beyond SSO.,1 run,
+"D: Hybrid, after fixes",theme,FB-017,multi_issue,en,Outdated or inaccurate listings,Misleading listing details (10),10/10,"The listing said 'bills included' but the agent told me utilities are extra, and the photos were clearly from a different unit."
+"D: Hybrid, after fixes",theme,FB-023,arabic_mixed,mixed,Bugs & app crashes,Performance & speed (3),3/10,التطبيق بيعلق كل شوية the app keeps freezing when I open the ride history، صراحة متعب.
+"D: Hybrid, after fixes",severity,FB-004,standard,en,High,Medium (3),3/10,The CSV export from the reports page fails every time with a server error when I select more than one month.
+"D: Hybrid, after fixes",severity,FB-005,standard,en,Medium,High (3),3/10,The driver cancelled on me three times in a row during rush hour and I ended up being late for my meeting.
+"D: Hybrid, after fixes",severity,FB-007,standard,en,Low,Medium (10),10/10,"The map search is broken on mobile, pins show up in the wrong neighbourhood."
+"D: Hybrid, after fixes",severity,FB-011,multi_issue,en,High,Medium (10),10/10,"The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt."
+"D: Hybrid, after fixes",severity,FB-015,multi_issue,en,Medium,High (10),10/10,My order came with two items missing and the live tracking showed the courier going the opposite direction for 20 minutes.
+"D: Hybrid, after fixes",severity,FB-025,arabic_mixed,mixed,Low,Medium (10),10/10,الفلاتر مش شغالة صح، price range filter بيرجع listings أغلى بكتير من اللي حطيته.
+"D: Hybrid, after fixes",severity,FB-027,arabic_mixed,mixed,Medium,High (3),3/10,خدمة العملاء ممتازة but the refund took 3 weeks to show up في حسابي.
+"D: Hybrid, after fixes",severity,FB-028,arabic_mixed,ar,High,Medium (8),8/10,التقارير لا يتم تصديرها إلى ملف إكسل، تظهر رسالة خطأ في كل مرة.
+"D: Hybrid, after fixes",severity,FB-030,duplicate,ar,Medium,Low (1),1/10,وصلني الطلب بعد تأخير طويل وكان الأكل بارد.
+"D: Hybrid, after fixes",severity,FB-033,duplicate,en,High,Medium (10),10/10,Exporting reports to Excel fails with an error message every single time.
+"D: Hybrid, after fixes",severity,FB-034,duplicate,mixed,Medium,High (6),6/10,Driver cancelled my ride twice for no reason، اضطريت آخد تاكسي.
+"D: Hybrid, after fixes",severity,FB-035,sarcastic,en,Medium,Low (1),1/10,Love waiting 45 minutes for a 'fast' delivery. Truly a premium experience.
+"D: Hybrid, after fixes",severity,FB-036,sarcastic,en,Medium,High (10),10/10,"Great app, if you enjoy paying fees you didn't agree to."
+"D: Hybrid, after fixes",severity,FB-038,sarcastic,en,Low,Medium (8),8/10,"Wow, another update that moved all my buttons around. Exactly what I needed on a Monday."
+"D: Hybrid, after fixes",duplicate_missed,FB-029,duplicate,en,FB-001,separate cluster,all,Waited almost an hour for my delivery and the food was cold when it got here.
+"D: Hybrid, after fixes",unlabeled_merge,FB-030,duplicate,ar,no duplicate label,merged with FB-029,all,وصلني الطلب بعد تأخير طويل وكان الأكل بارد.
+"D: Hybrid, after fixes",unlabeled_merge,FB-029,duplicate,en,no duplicate label,merged with FB-019,all,Waited almost an hour for my delivery and the food was cold when it got here.
+"D: Hybrid, after fixes",retrieval_miss,Q-13,,,"B2B-011 (10), B2B-020 (8)","UAE-008, FB-006, FB-012, FB-031, B2B-020",10/10,Who was billed something that does not match their contract or plan?
+"D: Hybrid, after fixes",retrieval_miss,Q-20,,,FB-015 (10),"UAE-028, FB-011, FB-007, UAE-015, FB-023",10/10,ما مشاكل تتبع موقع المندوب؟
+"D: Hybrid, after fixes",rag_answerability,Q-13,,,answered,declined,1 run,Who was billed something that does not match their contract or plan?
+"D: Hybrid, after fixes",summary_unsupported_claim,Agent responsiveness,,,supported by sources,Customers are not hearing back from agents after messages left for a week.,1 run,
+"D: Hybrid, after fixes",summary_unsupported_claim,Unclear / general feedback,,,supported by sources,More than one customer expresses this wish.,1 run,

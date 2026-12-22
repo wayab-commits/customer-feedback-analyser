@@ -44,6 +44,9 @@ def benchmark(monkeypatch, settings, tmp_path, make_client, extracted):
         if "sources" in payload:
             claims = [{"claim": "One", "supported": True}, {"claim": "Two", "supported": False}]
             return {"claims": claims}
+        if "pick" in payload:
+            query = next(q for q in load_queries() if q["question"] == payload["question"])
+            return {"source_ids": query["relevant_ids"]}
         first = payload["feedback"][0]
         citation = {"source_id": first["source_id"], "quote": first["raw_text"]}
         return {"answer": "Yes.", "citations": [citation], "insufficient_evidence": False}
@@ -53,6 +56,7 @@ def benchmark(monkeypatch, settings, tmp_path, make_client, extracted):
     monkeypatch.setattr("src.clustering.embed", fake_embed)
     monkeypatch.setattr("src.rag.embed", fake_embed)
     monkeypatch.setattr(run_evals, "embed", fake_embed)
+    monkeypatch.setattr(run_evals, "network_delay", lambda: 0.02)
     monkeypatch.setattr(run_evals, "load_model", lambda name: None)
     monkeypatch.setattr(run_evals, "RunLog", partial(RunLog, directory=tmp_path))
     return lambda max_cost=100: run_evals.run_benchmark(
@@ -83,6 +87,7 @@ def test_perfect_answers_score_100_percent(benchmark, settings, tmp_path):
         assert metrics["Quotes found verbatim (model output)"].value == 1
         assert metrics["Duplicate pairs merged"].value == 0
         assert metrics["RAG faithfulness (claims supported)"].value == 0.5
+        assert len(data["retrieved"][config.rag]) == (RUNS if config.rerank else 1)
         kinds = {f.kind for f in failures}
         assert not kinds & {"theme", "severity", "ungrounded_quote"}
         assert "duplicate_missed" in kinds

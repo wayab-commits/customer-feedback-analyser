@@ -9,6 +9,7 @@ import datetime as dt
 import re
 from collections import Counter
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 
 import anthropic
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -126,18 +127,16 @@ def _parse_summaries(raw: str, wanted: set[Theme]) -> dict[Theme, str]:
 def _summarize(
     themes: Sequence[BriefTheme], client: anthropic.Anthropic, log: RunLog, model: str
 ) -> dict[Theme, str]:
-    """Write summaries, retrying once for any theme without a usable one."""
-    summaries: dict[Theme, str] = {}
-    for _ in range(2):
-        missing = [t for t in themes if t.citations and t.theme not in summaries]
-        if not missing:
-            break
+    """Write summaries in parallel calls, retrying once for any theme without a usable one."""
+    size = log.settings.summary_themes_per_call
+
+    def write(batch: Sequence[BriefTheme]) -> dict[Theme, str]:
         payload = [
             {
                 "theme": t.theme.value,
                 "quotes": [c.quote for c in t.citations[:MAX_QUOTES_PER_SUMMARY]],
             }
-            for t in missing
+            for t in batch
         ]
         try:
             raw = request_json(
@@ -150,8 +149,18 @@ def _summarize(
                 schema=_Summaries,
             )
         except ModelCallFailed:
-            continue
-        summaries |= _parse_summaries(raw, {t.theme for t in missing})
+            return {}
+        return _parse_summaries(raw, {t.theme for t in batch})
+
+    summaries: dict[Theme, str] = {}
+    for _ in range(2):
+        missing = [t for t in themes if t.citations and t.theme not in summaries]
+        if not missing:
+            break
+        batches = [missing[i : i + size] for i in range(0, len(missing), size)]
+        with ThreadPoolExecutor(max_workers=log.settings.max_concurrency) as pool:
+            for written in pool.map(write, batches):
+                summaries |= written
     return summaries
 
 

@@ -4,7 +4,14 @@ from dataclasses import replace
 import anthropic
 import pytest
 
-from src.extraction import ExtractionResult, extract_feedback, unify_clusters
+from src.config import ROOT
+from src.extraction import (
+    SEVERITY_PROMPT,
+    SYSTEM_PROMPT,
+    ExtractionResult,
+    extract_feedback,
+    unify_clusters,
+)
 from src.schemas import ExtractedFeedback, Language, Theme
 
 
@@ -27,9 +34,10 @@ def test_batches_cover_every_item_in_order(feedback, extracted, make_client, log
     result = run(items, make_client(reply), log)
     assert [i.source_id for i in result.items] == [i.source_id for i in items]
     assert result.failures == []
-    assert sorted(len(sent_ids(b)) for b in bodies) == [3, 10, 10]
+    assert sorted(len(sent_ids(b)) for b in bodies) == [3, 5, 5, 5, 5]
     assert {b["model"] for b in bodies} == {log.settings.model_haiku}
     assert bodies[0]["output_config"]["format"]["type"] == "json_schema"
+    assert bodies[0]["thinking"] == {"type": "disabled"}
     assert result.items[0].cluster_id == 7
 
 
@@ -154,3 +162,11 @@ def test_cluster_ties_go_to_the_more_severe_item():
 def test_noise_does_not_vote():
     items = unified((1, Theme.NOISE, "Low", {"is_noise": True}), (1, Theme.LOGIN, "High", {}))
     assert [i.theme for i in items] == [Theme.NOISE, Theme.LOGIN]
+
+
+def test_severity_examples_only_extend_the_baseline_prompt():
+    before, after = SYSTEM_PROMPT.splitlines(), SEVERITY_PROMPT.splitlines()
+    assert [line for line in after if line in before] == before
+    golden = json.loads((ROOT / "evals" / "golden_dataset.json").read_text(encoding="utf-8"))
+    for line in set(after) - set(before):
+        assert not any(case["raw_text"] in line for case in golden["cases"])

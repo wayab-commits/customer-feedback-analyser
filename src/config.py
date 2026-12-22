@@ -50,8 +50,10 @@ class Settings:
     embedding_model: str
     dedup_similarity_threshold: float
     rag_top_k: int
+    rag_candidates: int
     extraction_batch_size: int
     max_concurrency: int
+    summary_themes_per_call: int
     session_budget_usd: float
     enable_phoenix: bool
     gates: ShipGates
@@ -140,8 +142,10 @@ def load_settings(env: Mapping[str, str | None] | None = None) -> Settings:
         ),
         dedup_similarity_threshold=_number(env, "DEDUP_SIMILARITY_THRESHOLD", "0.60", maximum=1),
         rag_top_k=_positive_int(env, "RAG_TOP_K", "5"),
-        extraction_batch_size=_positive_int(env, "EXTRACTION_BATCH_SIZE", "10"),
-        max_concurrency=_positive_int(env, "MAX_CONCURRENCY", "10"),
+        rag_candidates=_positive_int(env, "RAG_CANDIDATES", "20"),
+        extraction_batch_size=_positive_int(env, "EXTRACTION_BATCH_SIZE", "5"),
+        max_concurrency=_positive_int(env, "MAX_CONCURRENCY", "20"),
+        summary_themes_per_call=_positive_int(env, "SUMMARY_THEMES_PER_CALL", "4"),
         session_budget_usd=_number(env, "SESSION_BUDGET_USD", "0.50"),
         enable_phoenix=_flag(env, "ENABLE_PHOENIX", "false"),
         gates=ShipGates(

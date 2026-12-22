@@ -3,6 +3,7 @@
 
     python evals/run_evals.py --estimate      # expected API cost, no calls
     python evals/run_evals.py                 # run, then write evals/results/
+    python evals/run_evals.py --configs C2 D --runs 10 --out evals/results/after
     python evals/run_evals.py --rescore runs/eval-<time>.json   # score again for free
     python evals/run_evals.py --rescore <file> --rejudge        # and grade the texts again
 
@@ -18,11 +19,13 @@ import datetime as dt
 import hashlib
 import itertools
 import json
+import socket
 import sys
+import time
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -37,11 +40,16 @@ from src.brief import MAX_QUOTES_PER_SUMMARY  # noqa: E402
 from src.citation_verifier import verify_citations  # noqa: E402
 from src.clustering import embed, load_model  # noqa: E402
 from src.config import Settings, get_settings  # noqa: E402
-from src.extraction import ExtractionResult  # noqa: E402
+from src.extraction import (  # noqa: E402
+    REFINED_PROMPT,
+    SEVERITY_PROMPT,
+    SYSTEM_PROMPT,
+    ExtractionResult,
+)
 from src.ingest import PRESETS, detect_language, load_csv  # noqa: E402
 from src.llm import ModelCallFailed, request_json  # noqa: E402
 from src.pipeline import run_pipeline  # noqa: E402
-from src.rag import answer_question, retrieve  # noqa: E402
+from src.rag import answer_question, rerank, retrieve  # noqa: E402
 from src.schemas import Citation, FeedbackItem, NonBlank  # noqa: E402
 from src.telemetry import RunLog  # noqa: E402
 from src.tracing import check_tracing  # noqa: E402
@@ -56,24 +64,62 @@ LANGUAGES = ("en", "ar", "mixed")
 EXTRACTION_TOKENS = {"sonnet": (2200, 1500), "haiku": (2200, 1000)}
 SUMMARY_TOKENS = (2800, 1400)
 RAG_TOKENS = (1050, 200)
+RERANK_TOKENS = (1700, 150)
 JUDGE_TOKENS = (900, 400)
 SUMMARIES_PER_BRIEF = 18
+
+MAX_NETWORK_DELAY = 0.2  # seconds; latency measured on a slower network says nothing
+MAX_NETWORK_WAIT = 1800
 
 
 @dataclass(frozen=True)
 class Config:
     name: str
     extractor: str  # "sonnet" or "haiku"
-    writer: str  # summaries and RAG answers
-    refined: bool  # Config B prompt and one theme and severity per cluster
-    verifier: bool  # whether unverified quotes are kept from the user
+    writer: str  # summaries and Q&A answers
+    prompt: str  # extraction prompt
+    one_label_per_cluster: bool = False
+    verifier: bool = True  # whether unverified quotes are kept from the user
+    rerank: bool = False  # Haiku picks the Q&A top 5 from the 20 closest items
+    batch_size: int = 10  # items per extraction call
+    concurrency: int = 10
+    thinking: bool = True  # for extraction
+    themes_per_call: int = 20  # one call for all theme summaries
+
+    def apply(self, settings: Settings) -> Settings:
+        """Fixed values, so results do not depend on the reader's .env."""
+        return replace(
+            settings,
+            extraction_batch_size=self.batch_size,
+            max_concurrency=self.concurrency,
+            summary_themes_per_call=self.themes_per_call,
+            rag_candidates=20,
+            rag_top_k=5,
+        )
+
+    @property
+    def rag(self) -> str:
+        """Configs with the same Q&A setup share one set of answers."""
+        return f"{self.writer}, reranked" if self.rerank else self.writer
 
 
 CONFIGS = (
-    Config("A: Sonnet baseline", "sonnet", "sonnet", refined=False, verifier=False),
-    Config("B: Sonnet refined", "sonnet", "sonnet", refined=True, verifier=True),
-    Config("C1: Haiku", "haiku", "haiku", refined=True, verifier=True),
-    Config("C2: Hybrid", "haiku", "sonnet", refined=True, verifier=True),
+    Config("A: Sonnet baseline", "sonnet", "sonnet", SYSTEM_PROMPT, verifier=False),
+    Config("B: Sonnet refined", "sonnet", "sonnet", REFINED_PROMPT, one_label_per_cluster=True),
+    Config("C1: Haiku", "haiku", "haiku", REFINED_PROMPT, one_label_per_cluster=True),
+    Config("C2: Hybrid", "haiku", "sonnet", REFINED_PROMPT, one_label_per_cluster=True),
+    # The app's setup: C2 with the three reversals.
+    Config(
+        "D: Hybrid, after fixes",
+        "haiku",
+        "sonnet",
+        SEVERITY_PROMPT,
+        rerank=True,
+        batch_size=5,
+        concurrency=20,
+        thinking=False,
+        themes_per_call=4,
+    ),
 )
 
 
@@ -119,19 +165,48 @@ def build_batch(corpus: Sequence[FeedbackItem]) -> list[FeedbackItem]:
 # --- Running ------------------------------------------------------------------
 
 
-def estimate(settings: Settings, runs: int, queries: int) -> float:
+def estimate(
+    settings: Settings, runs: int, queries: int, configs: Sequence[Config] = CONFIGS
+) -> float:
     def cost(name: str, tokens: tuple[int, int], calls: int = 1) -> float:
         return calls * settings.estimate_cost(model_id(settings, name), *tokens)
 
-    batches = -(-BATCH_ITEMS // settings.extraction_batch_size)
     total = 0.0
-    for config in CONFIGS:
+    for config in configs:
+        batches = -(-BATCH_ITEMS // config.batch_size)
         total += runs * cost(config.extractor, EXTRACTION_TOKENS[config.extractor], batches)
         total += runs * cost(config.writer, SUMMARY_TOKENS)
         total += cost("sonnet", JUDGE_TOKENS, SUMMARIES_PER_BRIEF)
-    for writer in {config.writer for config in CONFIGS}:
-        total += cost(writer, RAG_TOKENS, queries) + cost("sonnet", JUDGE_TOKENS, queries)
+    for config in {config.rag: config for config in configs}.values():
+        total += cost(config.writer, RAG_TOKENS, queries) + cost("sonnet", JUDGE_TOKENS, queries)
+        if config.rerank:
+            total += cost("haiku", RERANK_TOKENS, queries * runs)
     return total
+
+
+def network_delay(samples: int = 5) -> float:
+    """Median seconds to open a connection to the API: how much of the latency is the network."""
+    delays = []
+    for _ in range(samples):
+        started = time.perf_counter()
+        try:
+            socket.create_connection(("api.anthropic.com", 443), timeout=5).close()
+        except OSError:
+            delays.append(5.0)
+        else:
+            delays.append(time.perf_counter() - started)
+    return float(np.median(delays))
+
+
+def wait_for_network() -> float:
+    """Pause until the connection is good, so that no config is timed on a bad one."""
+    deadline = time.monotonic() + MAX_NETWORK_WAIT
+    while (delay := network_delay()) > MAX_NETWORK_DELAY:
+        if time.monotonic() > deadline:
+            raise SystemExit("The network stayed too slow to measure latency. Try again later.")
+        print(f"waiting: network delay {delay * 1000:.0f} ms", flush=True)
+        time.sleep(10)
+    return delay
 
 
 JUDGE_PROMPT = """\
@@ -192,7 +267,7 @@ def judge_texts(data: dict[str, Any], client: anthropic.Anthropic, log: RunLog) 
             "question": questions[a["query"]],
             "sources": [
                 {"source_id": i, "raw_text": data["sources"][i]}
-                for i in data["retrieved"][a["query"]]
+                for i in data["retrieved"][a["rag"]][0][a["query"]]
             ],
             "text": a["answer"],
         }
@@ -228,7 +303,11 @@ def _compact(extraction: ExtractionResult) -> dict[str, dict[str, Any]]:
 
 
 def run_benchmark(
-    settings: Settings, client: anthropic.Anthropic, runs: int, max_cost: float
+    settings: Settings,
+    client: anthropic.Anthropic,
+    runs: int,
+    max_cost: float,
+    configs: Sequence[Config] = CONFIGS,
 ) -> dict[str, Any]:
     """Make every model call and return the raw predictions. Nothing is scored here."""
     corpus = build_corpus(load_golden())
@@ -246,8 +325,9 @@ def run_benchmark(
 
     pipeline_runs = []
     # Configs alternate and never overlap, so load on the API affects them alike.
-    for number, config in itertools.product(range(1, runs + 1), CONFIGS):
-        log = RunLog(settings)
+    for number, config in itertools.product(range(1, runs + 1), configs):
+        delay = wait_for_network()
+        log = RunLog(config.apply(settings))
         result = run_pipeline(
             batch,
             "Benchmark",
@@ -255,7 +335,9 @@ def run_benchmark(
             log,
             extraction_model=model_id(settings, config.extractor),
             writer_model=model_id(settings, config.writer),
-            refined=config.refined,
+            prompt=config.prompt,
+            thinking=config.thinking,
+            one_label_per_cluster=config.one_label_per_cluster,
         )
         charge(log)
         totals = result.totals
@@ -266,6 +348,7 @@ def run_benchmark(
                 "cost_usd": totals.cost_usd,
                 "seconds": totals.wall_seconds,
                 "failed_calls": totals.failed_calls,
+                "network_seconds": delay,
                 "raw_items": _compact(result.raw_extraction),
                 "items": _compact(result.extraction),
                 "clusters": [list(cluster.member_ids) for cluster in result.clusters],
@@ -287,38 +370,69 @@ def run_benchmark(
 
     vectors = embed([item.raw_text for item in corpus], settings.embedding_model)
     queries = load_queries()
-    retrieved = {q["id"]: retrieve(q["question"], corpus, vectors, settings) for q in queries}
-    log = RunLog(settings)
+    retrieved: dict[str, list[dict[str, list[str]]]] = {}
+    answers = []
+    rag_costs = {}
+    by_id = {item.source_id: item for item in corpus}
 
-    def answer(job: tuple[str, dict[str, Any]]) -> dict[str, Any]:
-        writer, query = job
-        found = retrieved[query["id"]]
-        entry: dict[str, Any] = {"writer": writer, "query": query["id"], "error": None}
+    def answer(config: Config, query: dict[str, Any], log: RunLog) -> dict[str, Any]:
+        entry: dict[str, Any] = {"rag": config.rag, "query": query["id"], "error": None}
+        started = time.perf_counter()
+        found = find(config, query, log)
+        entry["retrieved"] = [item.source_id for item in found]
         try:
             reply = answer_question(
-                query["question"], found, client, log, model_id(settings, writer)
+                query["question"], found, client, log, model_id(settings, config.writer)
             )
         except ModelCallFailed as exc:
             return {**entry, "error": str(exc)}
         return entry | {
+            "seconds": time.perf_counter() - started,
             "answer": reply.answer,
             "insufficient": reply.insufficient_evidence,
             "verified_quotes": len(reply.citations),
             "dropped_quotes": [c.model_dump() for c in reply.dropped_quotes],
         }
 
-    writers = dict.fromkeys(config.writer for config in CONFIGS)
-    with ThreadPoolExecutor(max_workers=settings.max_concurrency) as pool:
-        answers = list(pool.map(answer, itertools.product(writers, queries)))
+    def find(config: Config, query: dict[str, Any], log: RunLog) -> list[FeedbackItem]:
+        candidates = [by_id[i] for i in closest[query["id"]]]
+        if config.rerank:
+            return rerank(query["question"], candidates, client, log)
+        return candidates[: log.settings.rag_top_k]
+
+    for config in {config.rag: config for config in configs}.values():
+        rag_settings = config.apply(settings)
+        closest = {
+            q["id"]: [i.source_id for i in retrieve(q["question"], corpus, vectors, rag_settings)]
+            for q in queries
+        }
+        log = RunLog(rag_settings)
+        with ThreadPoolExecutor(max_workers=settings.max_concurrency) as pool:
+            replies = list(pool.map(lambda q: answer(config, q, log), queries))
+            rag_costs[config.rag] = log.finish(items=len(queries)).cost_usd / len(queries)
+            charge(log)
+            answers += replies
+            retrieved[config.rag] = [{r["query"]: r.pop("retrieved") for r in replies}]
+            # Reranking can differ between runs, so recall is averaged over several.
+            again = RunLog(rag_settings)
+            for _ in range(runs - 1 if config.rerank else 0):
+                found = pool.map(lambda q: find(config, q, again), queries)
+                retrieved[config.rag].append(
+                    {q["id"]: [i.source_id for i in items] for q, items in zip(queries, found)}
+                )
+            charge(again)
+
     data = {
         "created": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "models": {"sonnet": settings.model_sonnet, "haiku": settings.model_haiku},
         "runs": runs,
         "sources": sources,
         "pipeline_runs": pipeline_runs,
-        "retrieved": {key: [item.source_id for item in found] for key, found in retrieved.items()},
+        "retrieved": retrieved,
+        "rag_cost_usd": rag_costs,
         "answers": answers,
     }
+    log = RunLog(settings)
     judge_texts(data, client, log)
     log.finish(items=len(queries))
     charge(log)
@@ -518,17 +632,24 @@ def score_config(
         name = f"Duplicate pairs with equal labels, {label}"
         add(name, _ratio(same, len(runs) * len(want_pairs)))
 
-    # RAG. Retrieval uses the local embeddings, so recall is the same for every config.
-    answers = {a["query"]: a for a in data["answers"] if a["writer"] == config.writer}
+    # RAG. Plain retrieval is local and repeatable; reranked recall is a mean over runs.
+    answers = {a["query"]: a for a in data["answers"] if a["rag"] == config.rag}
+    lookups = data["retrieved"][config.rag]
     recalls = []
     for query in queries:
-        top = data["retrieved"][query["id"]][:5]
         relevant = set(query["relevant_ids"])
-        if relevant:
-            recalls.append(len(relevant & set(top)) / len(relevant))
-            if missed := relevant - set(top):
-                fail("retrieval_miss", query["id"], ", ".join(sorted(missed)), ", ".join(top),
-                     f"{len(missed)}/{len(relevant)} items", query["question"])
+        if not relevant:
+            continue
+        missed_ids: Counter[str] = Counter()
+        for lookup in lookups:
+            missed = relevant - set(lookup[query["id"]][:5])
+            missed_ids.update(missed)
+            recalls.append(1 - len(missed) / len(relevant))
+        if missed_ids:
+            fail("retrieval_miss", query["id"],
+                 ", ".join(f"{i} ({n})" for i, n in sorted(missed_ids.items())),
+                 ", ".join(lookups[0][query["id"]][:5]),
+                 f"{max(missed_ids.values())}/{len(lookups)}", query["question"])
     recall = float(np.mean(recalls)) if recalls else None
     add(
         "RAG recall@5",
@@ -558,7 +679,7 @@ def score_config(
     for query in queries:
         reply = answers[query["id"]]
         # Judged on what was retrieved: the writer cannot use items it never saw.
-        top = set(data["retrieved"][query["id"]])
+        top = set(lookups[0][query["id"]])
         answerable = bool(top & set(query["relevant_ids"]))
         got = reply["error"] or ("declined" if reply["insufficient"] else "answered")
         expected = "answered" if answerable else "declined"
@@ -582,6 +703,12 @@ def score_config(
                  query["question"])
     add("RAG answered in the question's language", _ratio(same_language, asked),
         f"{same_language} of {asked}")
+
+    waits = [a["seconds"] for a in answers.values() if not a["error"]]
+    wait = float(np.median(waits)) if waits else None
+    add("Q&A median seconds per question", wait, "n/a" if wait is None else f"{wait:.1f} s")
+    price = data["rag_cost_usd"][config.rag]
+    add("Q&A cost per question", price, f"${price:.4f}")
 
     value, n = faithfulness(
         "summary_unsupported_claim",
@@ -610,6 +737,9 @@ def score_config(
     )
     median = float(np.median(seconds))
     add("Median latency per 100 tickets", median, f"{median:.1f} s")
+    delays = [run["network_seconds"] for run in runs]
+    add("Median network delay before runs", float(np.median(delays)),
+        f"{np.median(delays) * 1000:.0f} ms")
     add("Failed model calls", sum(r["failed_calls"] for r in runs),
         str(sum(r["failed_calls"] for r in runs)))
     return metrics, failures
@@ -637,7 +767,7 @@ def write_results(
     table: dict[str, dict[str, Metric]] = defaultdict(dict)
     for metric in metrics:
         table[metric.metric][metric.config] = metric
-    names = [config.name for config in CONFIGS]
+    names = list(dict.fromkeys(metric.config for metric in metrics))
     lines = [
         "# Benchmark results",
         "",
@@ -665,6 +795,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=5, help="100-item batches per config")
     parser.add_argument("--max-cost", type=float, default=5.0, help="stop above this many USD")
+    parser.add_argument("--configs", nargs="+", metavar="NAME", help="such as C2 D; default all")
+    parser.add_argument("--out", type=Path, default=RESULTS, help="folder for the results")
     parser.add_argument("--estimate", action="store_true", help="print the cost and exit")
     parser.add_argument("--rescore", type=Path, help="score saved predictions without API calls")
     parser.add_argument("--rejudge", action="store_true", help="with --rescore: grade texts again")
@@ -674,18 +806,27 @@ def main() -> None:
     if args.runs < 1:
         parser.error("--runs must be at least 1")
 
+    configs = CONFIGS
+    if args.configs:
+        by_name = {config.name.split(":")[0]: config for config in CONFIGS}
+        if unknown := set(args.configs) - by_name.keys():
+            parser.error(f"unknown config {', '.join(sorted(unknown))}; use {', '.join(by_name)}")
+        configs = tuple(by_name[name] for name in args.configs)
+
     settings = get_settings()
     checksum = hashlib.sha256(GOLDEN.read_bytes()).hexdigest()
     queries = load_queries()
     if args.rescore:
         data = json.loads(args.rescore.read_text(encoding="utf-8"))
+        saved = {run["config"] for run in data["pipeline_runs"]}
+        configs = tuple(config for config in CONFIGS if config.name in saved)
         if args.rejudge:
             log = RunLog(settings)
             judge_texts(data, anthropic.Anthropic(api_key=settings.require_api_key()), log)
             data["spent_usd"] += log.finish(items=len(data["answers"])).cost_usd
             args.rescore.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     else:
-        expected = estimate(settings, args.runs, len(queries))
+        expected = estimate(settings, args.runs, len(queries), configs)
         print(f"Estimated API cost: ${expected:.2f} (limit ${args.max_cost:.2f})", flush=True)
         if args.estimate:
             return
@@ -693,7 +834,7 @@ def main() -> None:
             raise SystemExit("The estimate is over the limit. Raise --max-cost to run anyway.")
         check_tracing(settings)
         client = anthropic.Anthropic(api_key=settings.require_api_key())
-        data = run_benchmark(settings, client, args.runs, args.max_cost)
+        data = run_benchmark(settings, client, args.runs, args.max_cost, configs)
         path = ROOT / "runs" / f"eval-{dt.datetime.now(dt.UTC):%Y%m%dT%H%M%SZ}.json"
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -701,14 +842,14 @@ def main() -> None:
 
     metrics: list[Metric] = []
     failures: list[Failure] = []
-    for config in CONFIGS:
+    for config in configs:
         scored, failed = score_config(config, data, load_golden(), queries, settings)
         metrics += scored
         failures += failed
-    write_results(data, metrics, failures)
+    write_results(data, metrics, failures, args.out)
     if hashlib.sha256(GOLDEN.read_bytes()).hexdigest() != checksum:
         raise SystemExit("evals/golden_dataset.json changed during the run.")
-    print((RESULTS / "results.md").read_text(encoding="utf-8"))
+    print((args.out / "results.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

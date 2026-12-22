@@ -9,8 +9,7 @@ import anthropic
 from src.brief import build_brief
 from src.clustering import Cluster, Embedder, cluster_items
 from src.extraction import (
-    REFINED_PROMPT,
-    SYSTEM_PROMPT,
+    SEVERITY_PROMPT,
     ExtractionResult,
     extract_feedback,
     unify_clusters,
@@ -37,19 +36,20 @@ def run_pipeline(
     *,
     extraction_model: str | None = None,
     writer_model: str | None = None,
-    refined: bool = False,
+    prompt: str = SEVERITY_PROMPT,
+    thinking: bool = False,
+    one_label_per_cluster: bool = False,
 ) -> PipelineResult:
     """Create a new `RunLog` for each run: its clock starts when it is created.
 
-    `refined` uses the Config B prompt and gives each near-duplicate cluster one theme and
-    severity. The app uses the defaults: Haiku extraction, Sonnet summaries, not refined.
+    The app uses the defaults: Haiku extraction and Sonnet summaries. The other options are
+    for the benchmark. `one_label_per_cluster` gives near-duplicates one theme and severity.
     """
     try:
         clusters = cluster_items(items, log.settings, embedder)
         cluster_ids = {i: cluster.cluster_id for cluster in clusters for i in cluster.member_ids}
-        prompt = REFINED_PROMPT if refined else SYSTEM_PROMPT
-        raw = extract_feedback(items, cluster_ids, client, log, extraction_model, prompt)
-        extraction = unify_clusters(raw) if refined else raw
+        raw = extract_feedback(items, cluster_ids, client, log, extraction_model, prompt, thinking)
+        extraction = unify_clusters(raw) if one_label_per_cluster else raw
         brief = build_brief(items, extraction, client, log, dataset, writer_model)
     finally:
         totals = log.finish(items=len(items))

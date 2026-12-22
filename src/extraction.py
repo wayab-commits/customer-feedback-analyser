@@ -45,6 +45,23 @@ join separate spans. Use an empty list for noise or when nothing specific is sai
 - is_noise: true only for spam or non-product noise.\
 """
 
+# The baseline prompt plus examples for the level the benchmark showed to be unclear. They
+# are invented and describe other situations than the golden cases.
+_LEVELS = "Low = minor annoyance, cosmetic, praise or noise.\n"
+assert _LEVELS in SYSTEM_PROMPT
+SEVERITY_PROMPT = SYSTEM_PROMPT.replace(
+    _LEVELS,
+    _LEVELS
+    + """\
+  High or Medium depends on the outcome, not on how annoyed the customer sounds:
+  - "Password reset fails every time, so I still can't open my account." is High: the task \
+cannot be done.
+  - "I was billed for a plan I had already cancelled." is High: money was taken wrongly.
+  - "The technician moved the visit twice, so I fixed it myself." is Medium: unreliable, but \
+nothing was lost and there was another way.
+""",
+)
+
 # Config B. The changes answer failures seen on the UAE preset: severity differed between
 # English and Arabic versions of one complaint, a double charge landed in two themes, and
 # secondary themes were over-assigned.
@@ -88,7 +105,7 @@ class ExtractionResult:
 
 
 def _extract_once(
-    batch: Sequence[FeedbackItem], client: anthropic.Anthropic, log: RunLog, model: str, system: str
+    batch: Sequence[FeedbackItem], client: anthropic.Anthropic, log: RunLog, model: str, system: str, thinking: bool
 ) -> BatchParseResult:
     ids = [item.source_id for item in batch]
     try:
@@ -100,6 +117,7 @@ def _extract_once(
             system=system,
             payload=[{"source_id": item.source_id, "raw_text": item.raw_text} for item in batch],
             schema=ExtractionBatch,
+            thinking=thinking,
         )
     except ModelCallFailed as exc:
         failure = ParseFailure(source_id=None, reason=str(exc))
@@ -108,15 +126,15 @@ def _extract_once(
 
 
 def _extract_batch(
-    batch: Sequence[FeedbackItem], client: anthropic.Anthropic, log: RunLog, model: str, system: str
+    batch: Sequence[FeedbackItem], client: anthropic.Anthropic, log: RunLog, model: str, system: str, thinking: bool
 ) -> tuple[list[ExtractedItem], list[ParseFailure]]:
     """Extract one batch, then retry once with only the items that failed."""
-    first = _extract_once(batch, client, log, model, system)
+    first = _extract_once(batch, client, log, model, system, thinking)
     if not first.retry_ids:
         return first.items, []
 
     retry = [item for item in batch if item.source_id in first.retry_ids]
-    second = _extract_once(retry, client, log, model, system)
+    second = _extract_once(retry, client, log, model, system, thinking)
     reasons = {f.source_id: f.reason for f in second.failures}
     failures = [
         ParseFailure(source_id=i, reason=reasons.get(i) or reasons.get(None) or "no valid result")
@@ -131,16 +149,23 @@ def extract_feedback(
     client: anthropic.Anthropic,
     log: RunLog,
     model: str | None = None,
-    system: str = SYSTEM_PROMPT,
+    system: str = SEVERITY_PROMPT,
+    thinking: bool = False,
 ) -> ExtractionResult:
-    """Extract every item in parallel batches. The default model is MODEL_HAIKU."""
+    """Extract every item in parallel batches. The default model is MODEL_HAIKU.
+
+    Thinking is off by default: the batch waits for its slowest call, and a call that
+    thinks can take twice as long as the others. Sonnet needs `thinking=True`.
+    """
     settings = log.settings
     model = model or settings.model_haiku
     size = settings.extraction_batch_size
     batches = [items[i : i + size] for i in range(0, len(items), size)]
     with ThreadPoolExecutor(max_workers=settings.max_concurrency) as pool:
         results = list(
-            pool.map(lambda batch: _extract_batch(batch, client, log, model, system), batches)
+            pool.map(
+                lambda batch: _extract_batch(batch, client, log, model, system, thinking), batches
+            )
         )
 
     by_id = {item.source_id: item for extracted, _ in results for item in extracted}

@@ -1,28 +1,34 @@
 ### Findings
 
-**No config passes every ship gate.** All four miss retrieval recall and latency. The two Haiku extraction configs meet the cost gate; the Sonnet ones cost more than three times the limit.
+**Hybrid with the three fixes passes all five ship gates.** It is the setup the app uses: Haiku extracts and reranks, Sonnet writes. Before the fixes, no config passed.
 
-**Best candidate: Haiku extraction with Sonnet writing (hybrid).** It costs $0.28 per 1,000 tickets. All-Haiku is cheaper, but it answered 5 of 8 Arabic questions in English, and 82% of its Q&A claims were supported by the sources, against 99% for Sonnet.
+#### The three reversals
 
-#### Top failure patterns
+1. **Severity: dropped our own refined prompt.** It was written to fix severity differences between languages, but it made Haiku worse. Going back to the baseline prompt plus three High and Medium examples raised severity accuracy from 71.8% to 76.8%: Arabic from 71% to 87%, mixed from 52% to 68%, English unchanged at 76%. Most of the gain comes from dropping the refined prompt. The baseline prompt alone scored 75.0% in an earlier run, so the effect of the examples is within noise.
+2. **Retrieval: the right items were found but ranked too low.** Embeddings now fetch 20 items and Haiku picks 5. Recall@5 rose from 76.3% to 93.3%, close to the 95% that is possible with 20 candidates.
+3. **Latency: the slowest call set the pace.** Extraction now sends 20 calls of 5 items with thinking off, and summaries are written in parallel, four themes per call. The median fell from 13.6 s to 8.3 s.
 
-| Config | Main failures |
-|---|---|
-| A: Sonnet baseline | Picks the other labeled theme on multi-issue cases (all of its theme misses). Rates severity too high in 34 of 200 judgments, such as driver cancellations. |
-| B: Sonnet refined | Same theme misses. Fewer severity errors: 30 against 35. |
-| C1: Haiku | English answers to Arabic questions. Turns one report into "several". Rates failed exports Medium instead of High. |
-| C2: Hybrid | Same severity errors as C1. Summaries sometimes generalize from one report. |
+#### What got worse
 
-#### Suggested reversals
+- **Cost** rose by about 40%, because more calls repeat the instructions.
+- **Questions** take 3.6 s instead of 2.0 s, because of the reranking step.
+- **Secondary themes** are less precise: 23% are correct, down from 39%.
+- **Duplicates** can get different labels again: 85% of pairs agree, down from 100% when a cluster vote forced one label.
 
-1. **Do not ship the refined prompt with Haiku.** It helped Sonnet slightly (severity 82.5% to 85.0%). With Haiku, a separate run of the baseline prompt scored 75.0%, against 72.5% and 74.0% refined, and 66.7% against 53.3% on mixed-language cases. The cluster vote made duplicates agree, but sometimes on the wrong label. *Change:* keep the baseline prompt, and define High and Medium with short examples that are not taken from the golden set.
-2. **Retrieve 20 items, then let Claude pick 5.** The local embeddings find 76% of relevant items in the top 5, but 95% in the top 20. *Why:* the right items are found, only ranked too low.
-3. **Shorten the summary step.** Extraction waits for its slowest call (typically 4 s with Haiku, up to 12 s). Then one call writes every theme summary, which takes another 6 to 9 s. *Change:* summarize themes in parallel, or only the top five, and use smaller extraction batches. A faster model alone does not fix this: all-Haiku was no quicker.
+#### Still failing after the fixes
+
+- Two questions still miss items, about contract mismatches (Q-13) and courier tracking (Q-20).
+- Exports that always fail are still often rated Medium instead of High (FB-004, FB-028, FB-033).
+- Broken search is labeled Low but always rated Medium (FB-007, FB-025). These labels are worth a second look.
+
+#### Why not one model for everything
+
+In the baseline run, Sonnet extraction cost more than three times the limit. All-Haiku was cheapest, but it answered 5 of 8 Arabic questions in English, and only 82% of its Q&A claims were supported by the sources.
 
 #### Limits
 
-- 40 labeled cases, each run 5 times. One case is worth 2.5 points, and there are only 7 Arabic and 6 mixed cases, so small differences are noise. B misses the theme gate by one judgment in 200.
-- P95 from 5 runs is close to the slowest run.
-- The Q&A labels are a draft that still needs human review. Sonnet graded the answers and summaries, including its own.
-- Zero ungrounded quotes were found even before the verifier, so on this data it is a safety net rather than an improvement.
+- 40 labeled cases, 7 Arabic and 6 mixed, so small differences are noise. The fixes were chosen after looking at failures on these same cases, so new data may score lower.
+- Recall is measured on 21 questions whose labels are a draft that still needs human review.
+- Latency was measured on a good connection. The runner waits when the network is slow, and a slow network would push a run past 10 s.
+- Sonnet graded the answers and summaries, including its own.
 - All data is synthetic.

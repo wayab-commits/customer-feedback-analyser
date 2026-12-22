@@ -1,0 +1,53 @@
+config,metric,value,display,target,passed
+C2: Hybrid,Theme accuracy,0.97,97.0% (95% to 98%),≥ 90%,True
+C2: Hybrid,"Theme accuracy, any labeled theme counts",0.995,99.5%,,
+C2: Hybrid,Severity accuracy,0.7175,71.8%,,
+C2: Hybrid,Severity accuracy: en (27 cases),0.762962962962963,76.3%,,
+C2: Hybrid,Severity accuracy: ar (7 cases),0.7142857142857143,71.4%,,
+C2: Hybrid,Severity accuracy: mixed (6 cases),0.5166666666666667,51.7%,,
+C2: Hybrid,Secondary themes: precision,0.391812865497076,39.2%,,
+C2: Hybrid,Secondary themes: recall,0.8375,83.8%,,
+C2: Hybrid,Quotes found verbatim (model output),1.0,100.0% of 1165,,
+C2: Hybrid,Ungrounded quotes shown to user,0.0,0.0%,< 2%,True
+C2: Hybrid,Duplicate pairs merged,0.8333333333333334,5 of 6,,
+C2: Hybrid,Unlabeled golden pairs merged,2,2,,
+C2: Hybrid,"Duplicate pairs with equal labels, before cluster vote",0.6666666666666666,66.7%,,
+C2: Hybrid,"Duplicate pairs with equal labels, after",1.0,100.0%,,
+C2: Hybrid,RAG recall@5,0.7626984126984127,76.3%,≥ 85%,False
+C2: Hybrid,RAG faithfulness (claims supported),1.0,100.0% of 72,,
+C2: Hybrid,RAG answered or declined correctly,0.9565217391304348,22 of 23,,
+C2: Hybrid,RAG answered in the question's language,1.0,22 of 22,,
+C2: Hybrid,Q&A median seconds per question,2.047162082977593,2.0 s,,
+C2: Hybrid,Q&A cost per question,0.004574869565217391,$0.0046,,
+C2: Hybrid,Brief summary faithfulness (claims supported),0.9473684210526315,94.7% of 76,,
+C2: Hybrid,"Cost per 1,000 tickets",0.27712600000000004,$0.28,< $0.50,True
+C2: Hybrid,P95 latency per 100 tickets,18.705954000342167,18.7 s,< 10 s,False
+C2: Hybrid,Median latency per 100 tickets,13.55956495803548,13.6 s,,
+C2: Hybrid,Median network delay before runs,0.06856335396878421,69 ms,,
+C2: Hybrid,Failed model calls,0,0,,
+"D: Hybrid, after fixes",Theme accuracy,0.9675,96.8% (95% to 98%),≥ 90%,True
+"D: Hybrid, after fixes","Theme accuracy, any labeled theme counts",0.9925,99.2%,,
+"D: Hybrid, after fixes",Severity accuracy,0.7675,76.8%,,
+"D: Hybrid, after fixes",Severity accuracy: en (27 cases),0.7592592592592593,75.9%,,
+"D: Hybrid, after fixes",Severity accuracy: ar (7 cases),0.8714285714285714,87.1%,,
+"D: Hybrid, after fixes",Severity accuracy: mixed (6 cases),0.6833333333333333,68.3%,,
+"D: Hybrid, after fixes",Secondary themes: precision,0.22641509433962265,22.6%,,
+"D: Hybrid, after fixes",Secondary themes: recall,0.75,75.0%,,
+"D: Hybrid, after fixes",Quotes found verbatim (model output),1.0,100.0% of 1184,,
+"D: Hybrid, after fixes",Ungrounded quotes shown to user,0.0,0.0%,< 2%,True
+"D: Hybrid, after fixes",Duplicate pairs merged,0.8333333333333334,5 of 6,,
+"D: Hybrid, after fixes",Unlabeled golden pairs merged,2,2,,
+"D: Hybrid, after fixes","Duplicate pairs with equal labels, before cluster vote",0.85,85.0%,,
+"D: Hybrid, after fixes","Duplicate pairs with equal labels, after",0.85,85.0%,,
+"D: Hybrid, after fixes",RAG recall@5,0.9333333333333333,93.3%,≥ 85%,True
+"D: Hybrid, after fixes",RAG faithfulness (claims supported),1.0,100.0% of 80,,
+"D: Hybrid, after fixes",RAG answered or declined correctly,0.9565217391304348,22 of 23,,
+"D: Hybrid, after fixes",RAG answered in the question's language,1.0,22 of 22,,
+"D: Hybrid, after fixes",Q&A median seconds per question,3.5650459999451414,3.6 s,,
+"D: Hybrid, after fixes",Q&A cost per question,0.005243552173913044,$0.0052,,
+"D: Hybrid, after fixes",Brief summary faithfulness (claims supported),0.975609756097561,97.6% of 82,,
+"D: Hybrid, after fixes","Cost per 1,000 tickets",0.393954,$0.39,< $0.50,True
+"D: Hybrid, after fixes",P95 latency per 100 tickets,8.840097633138067,8.8 s,< 10 s,True
+"D: Hybrid, after fixes",Median latency per 100 tickets,8.322207583521958,8.3 s,,
+"D: Hybrid, after fixes",Median network delay before runs,0.06967050052480772,70 ms,,
+"D: Hybrid, after fixes",Failed model calls,0,0,,

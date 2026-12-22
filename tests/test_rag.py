@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from src.llm import ModelCallFailed
-from src.rag import answer_question, retrieve
+from src.rag import answer_question, rerank, retrieve
 from src.schemas import Language
 
 AR = "الدفع اتخصم مرتين وما رجعت الفلوس"
@@ -25,10 +25,39 @@ def test_retrieve_returns_the_closest_items_first(items, settings):
     assert [i.source_id for i in found] == ["B", "A", "C"]
 
 
-def test_retrieve_respects_top_k(feedback, settings):
-    items = [feedback(f"F{n}") for n in range(9)]
-    found = retrieve("q", items, np.ones((9, 1)), settings, embedder=lambda texts: np.ones((1, 1)))
-    assert len(found) == settings.rag_top_k == 5
+def test_retrieve_returns_the_candidates_for_reranking(feedback, settings):
+    items = [feedback(f"F{n}") for n in range(30)]
+    found = retrieve("q", items, np.ones((30, 1)), settings, embedder=lambda texts: np.ones((1, 1)))
+    assert len(found) == settings.rag_candidates == 20
+
+
+@pytest.mark.parametrize(
+    ("reply", "expected"),
+    [
+        ({"source_ids": ["F9", "F3", "F7", "F1", "F5"]}, ["F9", "F3", "F7", "F1", "F5"]),
+        # Unknown and repeated IDs are ignored, and gaps are filled in embedding order.
+        ({"source_ids": ["F9", "F9", "X1"]}, ["F9", "F0", "F1", "F2", "F3"]),
+        ({"source_ids": [f"F{n}" for n in range(9, -1, -1)]}, ["F9", "F8", "F7", "F6", "F5"]),
+        ("not json", ["F0", "F1", "F2", "F3", "F4"]),
+        (503, ["F0", "F1", "F2", "F3", "F4"]),
+    ],
+)
+def test_rerank_picks_five_and_falls_back(feedback, make_client, log, reply, expected):
+    bodies = []
+
+    def answer(body):
+        bodies.append(body)
+        return reply
+
+    items = [feedback(f"F{n}") for n in range(10)]
+    found = rerank("ما المشكلة؟", items, make_client(answer), log)
+    assert [i.source_id for i in found] == expected
+    assert [b["model"] for b in bodies] == [log.settings.model_haiku]
+
+
+def test_rerank_needs_no_call_for_a_short_list(items, make_client, log):
+    assert rerank("q", items, make_client(lambda b: 503), log) == items
+    assert log.totals().calls == 0
 
 
 def test_answer_keeps_only_verified_citations(items, make_client, log):

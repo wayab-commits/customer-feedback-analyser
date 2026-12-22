@@ -126,7 +126,7 @@ def test_pipeline_runs_end_to_end(feedback, extracted, make_client, log):
     theme = result.brief.themes[0]
     assert (theme.frequency, theme.unique_issues, theme.summary) == (12, 1, "Slow.")
     assert result.brief.run_id == log.run_id
-    assert result.totals.calls == 3  # two extraction batches and one synthesis
+    assert result.totals.calls == 4  # three extraction batches of up to 5 and one synthesis
 
 
 def test_slack_post_shows_top_themes_with_verbatim_quotes(brief_for):
@@ -146,3 +146,17 @@ def test_slack_post_keeps_every_line_of_a_quote_quoted(brief_for):
     citation = brief.themes[0].citations[0].model_copy(update={"quote": text})
     theme = brief.themes[0].model_copy(update={"citations": [citation]})
     assert "> slow\n> and broken (`A`)" in format_slack(brief.model_copy(update={"themes": [theme]}))
+
+
+def test_summaries_are_written_in_parallel_calls_of_four(brief_for):
+    sizes = []
+
+    def reply(body):
+        themes = json.loads(body["messages"][0]["content"])
+        sizes.append(len(themes))
+        return {"themes": [{"theme": t["theme"], "summary": f"On {t['theme']}"} for t in themes]}
+
+    names = [theme.value for theme in list(Theme)[:10]]
+    brief = brief_for([(n, i, {"theme": n}) for i, n in enumerate(names)], reply)
+    assert sorted(sizes) == [2, 4, 4]
+    assert all(t.summary == f"On {t.theme.value}" for t in brief.themes)
