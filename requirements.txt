@@ -1,0 +1,12 @@
+# Direct dependencies, pinned to the versions tested on Python 3.13
+streamlit==1.69.0
+anthropic==2.24.0
+sentence-transformers==6.3.0
+pandas==3.1.2
+numpy==2.5.5
+pydantic==2.14.4
+python-dotenv==1.2.4
+scikit-learn==1.10.0
+pytest==9.2.0
+# Optional tracing
+# arize-phoenix>=5.0

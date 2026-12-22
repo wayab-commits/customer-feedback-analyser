@@ -1,0 +1,553 @@
+{
+  "metadata": {
+    "name": "Customer Feedback Analyser — golden eval dataset (v1)",
+    "data_origin": "SYNTHETIC realistic test fixtures",
+    "note": "All cases were written for evaluation. They imitate the style of public UAE app/marketplace reviews (Careem, Tabby, Property Finder) and generic B2B SaaS support tickets. They are NOT scraped, NOT real customer records, and NOT proprietary data from any company. Company names only indicate the style being imitated.",
+    "created": "2026-12-22",
+    "ground_truth_rule": "Treat this file as ground truth. Do not edit labels to make eval results look better.",
+    "schema": [
+      "id",
+      "source",
+      "language",
+      "raw_text",
+      "expected_theme",
+      "expected_severity",
+      "is_duplicate_of",
+      "expected_quotes",
+      "edge_case_type"
+    ],
+    "labeling_notes": {
+      "multi_issue": "expected_theme lists the primary theme first, then secondary themes separated by '; '.",
+      "sarcastic": "Sarcastic reviews are labeled with the underlying complaint theme; FB-037 is genuinely ambiguous and labeled 'Unclear / general feedback'.",
+      "spam": "Spam/noise cases have an empty expected_quotes list; the system should classify them as noise, not a product theme.",
+      "duplicates": "is_duplicate_of points to the canonical (earlier) case of the cluster, including cross-lingual duplicates (e.g. FB-031 EN duplicates FB-020 AR).",
+      "quotes": "Every string in expected_quotes is an exact verbatim substring of raw_text."
+    }
+  },
+  "cases": [
+    {
+      "id": "FB-001",
+      "source": "Careem",
+      "language": "en",
+      "raw_text": "My food order arrived 50 minutes late and the fries were completely cold. Not what I expect from Careem.",
+      "expected_theme": "Delivery & order delays",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "arrived 50 minutes late"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-002",
+      "source": "Tabby",
+      "language": "en",
+      "raw_text": "The Tabby payment page kept spinning and then said 'payment failed' even though my card was charged.",
+      "expected_theme": "Payments & checkout failures",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "said 'payment failed' even though my card was charged"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-003",
+      "source": "Property Finder",
+      "language": "en",
+      "raw_text": "Half of the listings I opened were already rented out weeks ago. Very frustrating when you are trying to find a flat quickly.",
+      "expected_theme": "Outdated or inaccurate listings",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "listings I opened were already rented out weeks ago"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-004",
+      "source": "B2B SaaS",
+      "language": "en",
+      "raw_text": "The CSV export from the reports page fails every time with a server error when I select more than one month.",
+      "expected_theme": "Bugs & app crashes",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "CSV export from the reports page fails every time with a server error"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-005",
+      "source": "Careem",
+      "language": "en",
+      "raw_text": "The driver cancelled on me three times in a row during rush hour and I ended up being late for my meeting.",
+      "expected_theme": "Driver cancellations",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "driver cancelled on me three times in a row"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-006",
+      "source": "Tabby",
+      "language": "en",
+      "raw_text": "I was charged a late fee even though I paid my instalment on the due date. Support has not replied in 5 days.",
+      "expected_theme": "Fees & refunds",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "charged a late fee even though I paid my instalment on the due date"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-007",
+      "source": "Property Finder",
+      "language": "en",
+      "raw_text": "The map search is broken on mobile, pins show up in the wrong neighbourhood.",
+      "expected_theme": "Search & filters",
+      "expected_severity": "Low",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "pins show up in the wrong neighbourhood"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-008",
+      "source": "B2B SaaS",
+      "language": "en",
+      "raw_text": "Setting up SSO took our IT team two weeks because the documentation is outdated and the screenshots don't match the current UI.",
+      "expected_theme": "Onboarding & setup",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "the documentation is outdated and the screenshots don't match the current UI"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-009",
+      "source": "Careem",
+      "language": "en",
+      "raw_text": "I requested a refund for the missing items in my order and nobody has gotten back to me after two weeks.",
+      "expected_theme": "Fees & refunds",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "nobody has gotten back to me after two weeks"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-010",
+      "source": "B2B SaaS",
+      "language": "en",
+      "raw_text": "The dashboard takes almost 30 seconds to load every morning, which slows down our whole stand-up.",
+      "expected_theme": "Performance & speed",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "dashboard takes almost 30 seconds to load"
+      ],
+      "edge_case_type": "standard"
+    },
+    {
+      "id": "FB-011",
+      "source": "Careem",
+      "language": "en",
+      "raw_text": "The app crashed twice while I was tracking my ride, and when it finally loaded the driver was already marked as arrived. Also the promo code I applied never showed up on the receipt.",
+      "expected_theme": "Bugs & app crashes; Promotions & discounts",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "app crashed twice while I was tracking my ride",
+        "promo code I applied never showed up on the receipt"
+      ],
+      "edge_case_type": "multi_issue"
+    },
+    {
+      "id": "FB-012",
+      "source": "Tabby",
+      "language": "en",
+      "raw_text": "Checkout froze at the OTP step and I had to restart. Later I noticed a service fee that was never mentioned before I confirmed the purchase.",
+      "expected_theme": "Payments & checkout failures; Fees & refunds",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "Checkout froze at the OTP step",
+        "noticed a service fee that was never mentioned"
+      ],
+      "edge_case_type": "multi_issue"
+    },
+    {
+      "id": "FB-013",
+      "source": "Property Finder",
+      "language": "en",
+      "raw_text": "Filters reset every time I go back to the results, and several agents never respond to messages sent through the app.",
+      "expected_theme": "Search & filters; Agent responsiveness",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "Filters reset every time I go back to the results",
+        "agents never respond to messages sent through the app"
+      ],
+      "edge_case_type": "multi_issue"
+    },
+    {
+      "id": "FB-014",
+      "source": "B2B SaaS",
+      "language": "en",
+      "raw_text": "Notifications arrive hours late, and the mobile app logs me out every time I switch between workspaces.",
+      "expected_theme": "Notifications & alerts; Login & account access",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "Notifications arrive hours late",
+        "mobile app logs me out every time I switch between workspaces"
+      ],
+      "edge_case_type": "multi_issue"
+    },
+    {
+      "id": "FB-015",
+      "source": "Careem",
+      "language": "en",
+      "raw_text": "My order came with two items missing and the live tracking showed the courier going the opposite direction for 20 minutes.",
+      "expected_theme": "Missing or wrong items; Delivery & order delays",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "order came with two items missing",
+        "live tracking showed the courier going the opposite direction"
+      ],
+      "edge_case_type": "multi_issue"
+    },
+    {
+      "id": "FB-016",
+      "source": "Tabby",
+      "language": "en",
+      "raw_text": "I can't log in because the verification code never arrives by SMS, and the in-app chat bot just repeats the same answer.",
+      "expected_theme": "Login & account access; Customer support",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "verification code never arrives by SMS",
+        "in-app chat bot just repeats the same answer"
+      ],
+      "edge_case_type": "multi_issue"
+    },
+    {
+      "id": "FB-017",
+      "source": "Property Finder",
+      "language": "en",
+      "raw_text": "The listing said 'bills included' but the agent told me utilities are extra, and the photos were clearly from a different unit.",
+      "expected_theme": "Outdated or inaccurate listings; Misleading listing details",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "agent told me utilities are extra",
+        "photos were clearly from a different unit"
+      ],
+      "edge_case_type": "multi_issue"
+    },
+    {
+      "id": "FB-018",
+      "source": "B2B SaaS",
+      "language": "en",
+      "raw_text": "The Slack integration stopped posting updates after the last release, and our admin can't change user roles because the settings page returns a 403 error.",
+      "expected_theme": "Integrations; Bugs & app crashes",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "Slack integration stopped posting updates after the last release",
+        "settings page returns a 403 error"
+      ],
+      "edge_case_type": "multi_issue"
+    },
+    {
+      "id": "FB-019",
+      "source": "Careem",
+      "language": "ar",
+      "raw_text": "الطلب وصل متأخر ساعة كاملة والأكل كان بارد. تجربة سيئة جداً.",
+      "expected_theme": "Delivery & order delays",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "الطلب وصل متأخر ساعة كاملة"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-020",
+      "source": "Tabby",
+      "language": "ar",
+      "raw_text": "تم خصم المبلغ من بطاقتي ولكن الطلب لم يتم تأكيده، حاولت التواصل مع الدعم ولم يرد أحد.",
+      "expected_theme": "Payments & checkout failures",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "تم خصم المبلغ من بطاقتي ولكن الطلب لم يتم تأكيده"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-021",
+      "source": "Property Finder",
+      "language": "ar",
+      "raw_text": "معظم الإعلانات قديمة والشقق مؤجرة من زمان، مضيعة للوقت.",
+      "expected_theme": "Outdated or inaccurate listings",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "معظم الإعلانات قديمة والشقق مؤجرة من زمان"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-022",
+      "source": "B2B SaaS",
+      "language": "ar",
+      "raw_text": "لا أستطيع تسجيل الدخول منذ التحديث الأخير، رمز التحقق لا يصل إلى هاتفي.",
+      "expected_theme": "Login & account access",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "رمز التحقق لا يصل إلى هاتفي"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-023",
+      "source": "Careem",
+      "language": "mixed",
+      "raw_text": "التطبيق بيعلق كل شوية the app keeps freezing when I open the ride history، صراحة متعب.",
+      "expected_theme": "Bugs & app crashes",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "التطبيق بيعلق كل شوية",
+        "the app keeps freezing when I open the ride history"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-024",
+      "source": "Tabby",
+      "language": "mixed",
+      "raw_text": "دفعت القسط on time بس انخصم مني late fee، وكلمت الدعم وما حدا رد.",
+      "expected_theme": "Fees & refunds",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "انخصم مني late fee",
+        "كلمت الدعم وما حدا رد"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-025",
+      "source": "Property Finder",
+      "language": "mixed",
+      "raw_text": "الفلاتر مش شغالة صح، price range filter بيرجع listings أغلى بكتير من اللي حطيته.",
+      "expected_theme": "Search & filters",
+      "expected_severity": "Low",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "price range filter بيرجع listings أغلى بكتير"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-026",
+      "source": "Careem",
+      "language": "ar",
+      "raw_text": "السائق ألغى الرحلة مرتين بدون أي سبب، واضطريت أطلب تاكسي عادي.",
+      "expected_theme": "Driver cancellations",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "السائق ألغى الرحلة مرتين بدون أي سبب"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-027",
+      "source": "Tabby",
+      "language": "mixed",
+      "raw_text": "خدمة العملاء ممتازة but the refund took 3 weeks to show up في حسابي.",
+      "expected_theme": "Fees & refunds",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "the refund took 3 weeks to show up"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-028",
+      "source": "B2B SaaS",
+      "language": "ar",
+      "raw_text": "التقارير لا يتم تصديرها إلى ملف إكسل، تظهر رسالة خطأ في كل مرة.",
+      "expected_theme": "Bugs & app crashes",
+      "expected_severity": "High",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "التقارير لا يتم تصديرها إلى ملف إكسل"
+      ],
+      "edge_case_type": "arabic_mixed"
+    },
+    {
+      "id": "FB-029",
+      "source": "Careem",
+      "language": "en",
+      "raw_text": "Waited almost an hour for my delivery and the food was cold when it got here.",
+      "expected_theme": "Delivery & order delays",
+      "expected_severity": "Medium",
+      "is_duplicate_of": "FB-001",
+      "expected_quotes": [
+        "Waited almost an hour for my delivery"
+      ],
+      "edge_case_type": "duplicate"
+    },
+    {
+      "id": "FB-030",
+      "source": "Careem",
+      "language": "ar",
+      "raw_text": "وصلني الطلب بعد تأخير طويل وكان الأكل بارد.",
+      "expected_theme": "Delivery & order delays",
+      "expected_severity": "Medium",
+      "is_duplicate_of": "FB-019",
+      "expected_quotes": [
+        "وصلني الطلب بعد تأخير طويل"
+      ],
+      "edge_case_type": "duplicate"
+    },
+    {
+      "id": "FB-031",
+      "source": "Tabby",
+      "language": "en",
+      "raw_text": "Card got charged but the order was never confirmed.",
+      "expected_theme": "Payments & checkout failures",
+      "expected_severity": "High",
+      "is_duplicate_of": "FB-020",
+      "expected_quotes": [
+        "Card got charged but the order was never confirmed"
+      ],
+      "edge_case_type": "duplicate"
+    },
+    {
+      "id": "FB-032",
+      "source": "Property Finder",
+      "language": "en",
+      "raw_text": "So many listings are outdated, the apartments were rented long ago.",
+      "expected_theme": "Outdated or inaccurate listings",
+      "expected_severity": "Medium",
+      "is_duplicate_of": "FB-021",
+      "expected_quotes": [
+        "So many listings are outdated"
+      ],
+      "edge_case_type": "duplicate"
+    },
+    {
+      "id": "FB-033",
+      "source": "B2B SaaS",
+      "language": "en",
+      "raw_text": "Exporting reports to Excel fails with an error message every single time.",
+      "expected_theme": "Bugs & app crashes",
+      "expected_severity": "High",
+      "is_duplicate_of": "FB-028",
+      "expected_quotes": [
+        "Exporting reports to Excel fails with an error message every single time"
+      ],
+      "edge_case_type": "duplicate"
+    },
+    {
+      "id": "FB-034",
+      "source": "Careem",
+      "language": "mixed",
+      "raw_text": "Driver cancelled my ride twice for no reason، اضطريت آخد تاكسي.",
+      "expected_theme": "Driver cancellations",
+      "expected_severity": "Medium",
+      "is_duplicate_of": "FB-026",
+      "expected_quotes": [
+        "Driver cancelled my ride twice for no reason"
+      ],
+      "edge_case_type": "duplicate"
+    },
+    {
+      "id": "FB-035",
+      "source": "Careem",
+      "language": "en",
+      "raw_text": "Love waiting 45 minutes for a 'fast' delivery. Truly a premium experience.",
+      "expected_theme": "Delivery & order delays",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "Love waiting 45 minutes for a 'fast' delivery"
+      ],
+      "edge_case_type": "sarcastic"
+    },
+    {
+      "id": "FB-036",
+      "source": "Tabby",
+      "language": "en",
+      "raw_text": "Great app, if you enjoy paying fees you didn't agree to.",
+      "expected_theme": "Fees & refunds",
+      "expected_severity": "Medium",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "paying fees you didn't agree to"
+      ],
+      "edge_case_type": "sarcastic"
+    },
+    {
+      "id": "FB-037",
+      "source": "Property Finder",
+      "language": "en",
+      "raw_text": "It's fine I guess. Some things could be better.",
+      "expected_theme": "Unclear / general feedback",
+      "expected_severity": "Low",
+      "is_duplicate_of": null,
+      "expected_quotes": [],
+      "edge_case_type": "sarcastic"
+    },
+    {
+      "id": "FB-038",
+      "source": "B2B SaaS",
+      "language": "en",
+      "raw_text": "Wow, another update that moved all my buttons around. Exactly what I needed on a Monday.",
+      "expected_theme": "UI & usability",
+      "expected_severity": "Low",
+      "is_duplicate_of": null,
+      "expected_quotes": [
+        "another update that moved all my buttons around"
+      ],
+      "edge_case_type": "sarcastic"
+    },
+    {
+      "id": "FB-039",
+      "source": "Careem",
+      "language": "en",
+      "raw_text": "Earn $500 a day working from home!!! Click the link in my bio www.example-spam.test",
+      "expected_theme": "Spam / non-product noise",
+      "expected_severity": "Low",
+      "is_duplicate_of": null,
+      "expected_quotes": [],
+      "edge_case_type": "spam"
+    },
+    {
+      "id": "FB-040",
+      "source": "Property Finder",
+      "language": "mixed",
+      "raw_text": "👍👍👍",
+      "expected_theme": "Spam / non-product noise",
+      "expected_severity": "Low",
+      "is_duplicate_of": null,
+      "expected_quotes": [],
+      "edge_case_type": "spam"
+    }
+  ]
+}

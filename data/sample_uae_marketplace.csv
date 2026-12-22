@@ -1,0 +1,29 @@
+id,date,source,language,rating,raw_text
+UAE-001,2026-12-01,Careem,en,2,My ride was cancelled by the driver after I waited 15 minutes at the pickup point.
+UAE-002,2026-12-03,Tabby,en,1,Payment went through twice and I was charged double for one order.
+UAE-003,2026-12-05,Property Finder,en,3,The search results keep showing properties outside the area I selected.
+UAE-004,2026-12-07,Careem,en,2,"Food arrived missing the drink I paid for, and the restaurant said it was packed."
+UAE-005,2026-12-09,Tabby,en,2,Splitting my purchase into instalments failed at the last step with no explanation.
+UAE-006,2026-12-11,Property Finder,en,1,Called the agent listed on the ad three times and never got a call back.
+UAE-007,2026-12-13,Careem,en,4,"Driver was polite and the car was clean, but the ETA kept changing."
+UAE-008,2026-12-15,Tabby,en,1,Late fee charged while my payment was still pending in the app.
+UAE-009,2026-12-17,Property Finder,en,2,Photos on the listing looked nothing like the apartment when I visited.
+UAE-010,2026-12-19,Careem,en,1,The app crashes every time I try to add a new card.
+UAE-011,2026-12-01,Tabby,en,3,Refund was approved but it took more than two weeks to reach my bank.
+UAE-012,2026-12-03,Property Finder,en,2,Too many listings are marked available but were rented months ago.
+UAE-013,2026-12-05,Careem,en,2,Promo code SAVE20 was accepted but the discount never appeared on my bill.
+UAE-014,2026-12-07,Tabby,en,2,Customer support chat closed my ticket without solving the problem.
+UAE-015,2026-12-09,Property Finder,en,3,The map view is very slow to load on my phone.
+UAE-016,2026-12-11,Careem,en,5,"Great service, driver arrived in 3 minutes."
+UAE-017,2026-12-13,Tabby,en,2,I cannot change my registered phone number and support keeps sending me in circles.
+UAE-018,2026-12-15,Property Finder,en,2,The price filter shows listings way above my maximum budget.
+UAE-019,2026-12-17,Careem,en,1,Courier delivered to the wrong building and then stopped answering calls.
+UAE-020,2026-12-19,Tabby,en,4,"Easy to use, but the notifications about upcoming payments come too late."
+UAE-021,2026-12-01,Careem,en,2,Surge pricing doubled the fare during a short rain shower.
+UAE-022,2026-12-03,Careem,ar,1,الكابتن ألغى الرحلة بعد ما وصلت للموقع وانتظرت ربع ساعة.
+UAE-023,2026-12-05,Tabby,ar,2,لا يصلني رمز التحقق عند تسجيل الدخول، جربت أكثر من مرة.
+UAE-024,2026-12-07,Property Finder,ar,2,الإعلان يقول شامل الفواتير لكن الوكيل قال أن الكهرباء على حساب المستأجر.
+UAE-025,2026-12-09,Careem,mixed,2,الأكل وصل بارد food was cold و الطلب ناقص صنف كامل.
+UAE-026,2026-12-11,Tabby,mixed,1,الدفع اتخصم مرتين payment charged twice وما رجعت الفلوس لحد الآن.
+UAE-027,2026-12-13,Property Finder,mixed,3,الوكيل doesn't reply على الرسائل من أسبوع.
+UAE-028,2026-12-15,Careem,ar,2,التطبيق يعلق عند تتبع الطلب ولا يظهر موقع المندوب.

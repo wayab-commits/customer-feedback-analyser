@@ -1,0 +1,28 @@
+id,date,source,language,rating,raw_text
+B2B-001,2026-12-01,B2B SaaS,en,2,Exporting the monthly report to CSV fails with a timeout for large workspaces.
+B2B-002,2026-12-03,B2B SaaS,en,1,Users are logged out randomly in the middle of editing a record.
+B2B-003,2026-12-05,B2B SaaS,en,3,The new navigation hides the settings page and our admins can't find it.
+B2B-004,2026-12-07,B2B SaaS,en,2,Slack notifications stopped arriving after last week's release.
+B2B-005,2026-12-09,B2B SaaS,en,2,Inviting a new team member sends an email with an expired link.
+B2B-006,2026-12-11,B2B SaaS,en,1,Dashboard takes over 25 seconds to load on Monday mornings.
+B2B-007,2026-12-13,B2B SaaS,en,3,Role permissions reset to default after we changed the workspace name.
+B2B-008,2026-12-15,B2B SaaS,en,2,The API returns a 500 error when filtering by date range.
+B2B-009,2026-12-17,B2B SaaS,en,4,"Support replied quickly, but the fix required a workaround we had to find ourselves."
+B2B-010,2026-12-19,B2B SaaS,en,2,Bulk import of contacts silently skips rows with special characters.
+B2B-011,2026-12-01,B2B SaaS,en,1,We were billed for 5 extra seats we never added.
+B2B-012,2026-12-03,B2B SaaS,en,3,Search doesn't find records by email address anymore.
+B2B-013,2026-12-05,B2B SaaS,en,2,Two-factor authentication codes are rejected even when entered immediately.
+B2B-014,2026-12-07,B2B SaaS,en,2,The mobile app shows different numbers than the web dashboard.
+B2B-015,2026-12-09,B2B SaaS,en,3,Audit log timestamps are in UTC with no way to switch to local time.
+B2B-016,2026-12-11,B2B SaaS,en,5,The onboarding checklist made setup really smooth for our team.
+B2B-017,2026-12-13,B2B SaaS,en,2,Scheduled reports stopped being sent to our finance team.
+B2B-018,2026-12-15,B2B SaaS,en,1,Data from our CRM integration hasn't synced in four days.
+B2B-019,2026-12-17,B2B SaaS,en,2,Custom fields disappear from the export file.
+B2B-020,2026-12-19,B2B SaaS,en,3,The pricing page in the app doesn't match what our contract says.
+B2B-021,2026-12-01,B2B SaaS,en,2,Comments on tasks don't trigger any notification to the assignee.
+B2B-022,2026-12-03,B2B SaaS,en,2,Uploading files larger than 10 MB fails without an error message.
+B2B-023,2026-12-05,B2B SaaS,en,3,Keyboard shortcuts stopped working after the editor redesign.
+B2B-024,2026-12-07,B2B SaaS,en,1,Our admin account was locked after a routine password reset.
+B2B-025,2026-12-09,B2B SaaS,en,2,The dark mode makes some table text unreadable.
+B2B-026,2026-12-11,B2B SaaS,en,4,"Love the new templates, wish they could be shared across workspaces."
+B2B-027,2026-12-13,B2B SaaS,en,2,Webhook retries flood our endpoint with duplicate events.
