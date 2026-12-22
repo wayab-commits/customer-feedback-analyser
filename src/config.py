@@ -137,7 +137,7 @@ def load_settings(env: Mapping[str, str | None] | None = None) -> Settings:
         embedding_model=_text(
             env, "EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
         ),
-        dedup_similarity_threshold=_number(env, "DEDUP_SIMILARITY_THRESHOLD", "0.85", maximum=1),
+        dedup_similarity_threshold=_number(env, "DEDUP_SIMILARITY_THRESHOLD", "0.60", maximum=1),
         rag_top_k=_positive_int(env, "RAG_TOP_K", "5"),
         extraction_batch_size=_positive_int(env, "EXTRACTION_BATCH_SIZE", "10"),
         max_concurrency=_positive_int(env, "MAX_CONCURRENCY", "10"),

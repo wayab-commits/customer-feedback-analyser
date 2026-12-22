@@ -235,6 +235,8 @@ class MorningBrief(_Model):
     generated_at: dt.datetime
     total_items: NonNegativeInt
     noise_items: NonNegativeInt
+    praise_items: NonNegativeInt
+    failed_ids: list[str]  # items the model could not process, even after a retry
     themes: list[BriefTheme]
     dropped_quotes: list[Citation]
     run_id: str
