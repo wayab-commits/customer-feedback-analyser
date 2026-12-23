@@ -28,7 +28,7 @@ In the baseline run, Sonnet extraction cost more than three times the limit. All
 #### Limits
 
 - 40 labeled cases, 7 Arabic and 6 mixed, so small differences are noise. The fixes were chosen after looking at failures on these same cases, so new data may score lower.
-- Recall is measured on 21 questions whose labels are a draft that still needs human review.
+- Recall is measured on only 21 questions. Their labels were drafted by an AI assistant, then reviewed and approved by a person.
 - Latency was measured on a good connection. The runner waits when the network is slow, and a slow network would push a run past 10 s.
 - Sonnet graded the answers and summaries, including its own.
 - All data is synthetic.

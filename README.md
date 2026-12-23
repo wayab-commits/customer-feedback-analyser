@@ -2,7 +2,7 @@
 
 **Turns 100 support tickets and app reviews, in English and Arabic, into a ranked roadmap brief in about 8 seconds, for about 4 cents. Every claim links to a word-for-word customer quote.**
 
-An AI product management case study by Ayman Abdalla: problem, product, architecture, evals, and what I got wrong along the way.
+**[Live demo](https://wayab-customer-feedback-analyser.streamlit.app/)** · An AI product management case study by Ayman Abdalla: problem, product, architecture, evals, and what I got wrong along the way.
 
 | Ship gate | Target | First hybrid build | After three fixes |
 |---|---|---|---|
@@ -24,7 +24,7 @@ A PM at a UAE marketplace or a B2B SaaS company has hundreds of tickets and revi
 
 ## The product
 
-**Live demo:** coming soon on Streamlit Community Cloud. Until then, [run it locally](#run-it).
+**[Try the live demo](https://wayab-customer-feedback-analyser.streamlit.app/)**: pick a preset and generate a brief, no sign-in or API key needed. The first load can take a minute. You can also [run it locally](#run-it).
 
 | Tab | What the PM gets |
 |---|---|
